@@ -459,7 +459,7 @@ footer .brand{display:block;font-size:26px;color:var(--bege-claro);margin-bottom
           <div class="t-top"><span>Culto da Virada · Do Alto</span><span>Exemplo</span></div>
           <div class="t-route"><span class="from">2026</span><span class="arrow"></span><span class="gold">2027</span></div>
           <div class="t-name">Família Oliveira</div>
-          <div class="t-grid"><div><div class="k">Pessoas</div><div class="v">4</div></div><div><div class="k">Leva</div><div class="v">Pudim</div></div><div><div class="k">Pagamento</div><div class="v">Pago</div></div></div>
+          <div class="t-grid"><div><div class="k">Pessoas</div><div class="v">4</div></div><div><div class="k">Leva</div><div class="v">Sobremesa (travessa)</div></div><div><div class="k">Pagamento</div><div class="v">Pago</div></div></div>
         </div>
         <div class="t-stub"><span class="code">VIR-0042</span><span class="barcode" aria-hidden="true"></span></div>
       </div>
@@ -487,7 +487,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzPanMwb6ugDvWIXc40eFL5
 // Usados só no modo de teste. Com API_URL preenchida, carnes e Pix vêm do Code.gs.
 const TESTE = {
   carnes:[{tipo:"Ave natalina (peru ou chester)",grupo:"ave",restantes:4},{tipo:"Costelinha 3 kg",grupo:"pequena",restantes:2},{tipo:"Pernil",grupo:"grande",restantes:0},{tipo:"Tender 2 kg",grupo:"pequena",restantes:3},{tipo:"Lagarto recheado 2 kg",grupo:"pequena",restantes:1},
-    {tipo:"Pudim (forma grande)",grupo:"sobremesa",restantes:4},{tipo:"Pavê (travessa)",grupo:"sobremesa",restantes:4},{tipo:"Mousse (travessa)",grupo:"sobremesa",restantes:3},{tipo:"Torta gelada (travessa)",grupo:"sobremesa",restantes:0},{tipo:"Salada de frutas (travessa)",grupo:"sobremesa",restantes:3},{tipo:"Panetone ou chocotone (2 un.)",grupo:"sobremesa",restantes:2}],
+    {tipo:"Sobremesa (travessa)",grupo:"sobremesa",restantes:60}],
   pagamento:{ativo:true,valor:20,checkout:true},limite:130,lugares:88
 };
 /* ======================================================== */
@@ -616,7 +616,7 @@ function temCarne(o){const tem=o.lista.some(c=>c.restantes>0);return o.f==="6mai
 const temDoce=o=>o.doces.some(c=>c.restantes>0);
 function ajustarCarnes(){const o=opcoes(),livre=t=>st.carnes.some(c=>c.tipo===t&&c.restantes>0),vale=t=>o.lista.some(c=>c.tipo===t&&c.restantes>0);
   if(doce(st.carne)){if(!livre(st.carne))st.carne="";st.carne2="";return}
-  if(!temCarne(o)){st.carne=st.carne2="";return}
+  if(!temCarne(o)){const d=o.doces.filter(c=>c.restantes>0);st.carne=d.length===1?d[0].tipo:"";st.carne2="";return}
   if(o.f==="6mais"){if(st.carne!==o.ave.tipo)st.carne="";if(!vale(st.carne2))st.carne2=""}
   else{if(!vale(st.carne))st.carne="";st.carne2=""}}
 
@@ -649,18 +649,18 @@ function render(){let h="";
     <button class="back" id="back3">Voltar</button></div>`}
   if(st.step===1){ajustarCarnes();const o=opcoes(),cd=temCarne(o),dd=temDoce(o),vazio=!cd&&!dd,n=pc();
     const card=(c,slot,sel)=>{const out=c.restantes<=0,low=!out&&c.restantes<=2,vagas=`<b>${c.restantes}</b> ${c.restantes===1?"vaga":"vagas"}`;
-      return`<button type="button" class="meat${out?" out":""}${low?" low":""}" data-meat="${esc(c.tipo)}" data-slot="${slot}" aria-pressed="${sel}"${out?' aria-disabled="true"':""}><span class="n">${esc(c.tipo)}</span><span class="q">${out?"Esgotado":vagas}</span></button>`};
+      return`<button type="button" class="meat${out?" out":""}${low?" low":""}" data-meat="${esc(c.tipo)}" data-slot="${slot}" aria-pressed="${sel}"${out?' aria-disabled="true"':""}><span class="n">${esc(c.tipo)}</span><span class="q">${out?"Esgotado":c.grupo==="sobremesa"&&c.restantes>5?"Você escolhe qual":vagas}</span></button>`};
     let corpo="";
     if(vazio)corpo=`<div class="notice" role="alert">Os itens da ceia esgotaram. Fale com a Letícia.</div>
       <a class="btn btn-gold btn-wide" target="_blank" rel="noopener" href="https://wa.me/${LETICIA}?text=${encodeURIComponent(`Olá, Letícia! Quero inscrever a família ${sobrenome(st.nome)} (${n} ${n===1?"pessoa":"pessoas"}) no Culto da Virada, mas os itens da ceia esgotaram.`)}">Falar com a Letícia</a>`;
     else{
-      if(dd)corpo+=`<div class="ngroup">Sobremesa</div><p class="small" style="margin:-4px 0 12px">Uma travessa ou forma que sirva umas 12 pessoas.</p>
+      if(dd)corpo+=`<div class="ngroup">Sobremesa</div><p class="small" style="margin:-4px 0 12px">Vocês escolhem qual: pudim, pavê, mousse, torta gelada, salada de frutas… <b>Tem que ser em travessa</b>, servindo umas 12 pessoas.</p>
         <div class="meats">${o.doces.map(c=>card(c,"d",st.carne===c.tipo)).join("")}</div>`;
       if(cd){corpo+=`<div class="ngroup"${dd?' style="margin-top:26px"':""}>${dd?"Ou uma carne":"Carne"}</div><p class="small" style="margin:-4px 0 12px">${esc(o.dica)}</p>`;
         corpo+=o.f==="6mais"?`<div class="meats">${card(o.ave,1,st.carne===o.ave.tipo)}</div>
           <div class="ngroup" style="margin-top:14px">Mais 1 carne pequena</div><div class="meats">${o.lista.map(c=>card(c,2,st.carne2===c.tipo)).join("")}</div>`
           :`<div class="meats">${o.lista.map(c=>card(c,1,st.carne===c.tipo)).join("")}</div>`}}
-    const sub=vazio?"":dd&&!cd?"A carne da ceia já está garantida. Escolha a sobremesa que sua família vai levar.":dd?"Escolha uma sobremesa ou uma carne.":"Escolha a carne que sua família vai levar.";
+    const sub=vazio?"":dd&&!cd?"A carne da ceia já está garantida. Sua família leva uma sobremesa.":dd?"Escolha uma sobremesa ou uma carne.":"Escolha a carne que sua família vai levar.";
     h=`<div class="step"><div class="stepno">3 de 3</div><h3>O que vocês levam para a ceia?</h3>
     ${sub?`<p class="small" style="margin:-14px 0 20px">${sub}</p>`:""}
     ${st.aviso?`<div class="notice" role="alert">${esc(st.aviso)}</div>`:""}

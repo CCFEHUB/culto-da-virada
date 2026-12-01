@@ -55,17 +55,14 @@ const C = { id: 0, nome: 2, whats: 3, adultos: 4, c48: 5, c04: 6, pc: 7, carne: 
             nomesA: 14, nomesB: 15, nomesC: 16 };
 
 // Itens da ceia (aba Carnes) e grupos. Grupo decide quem pode escolher:
-//   'sobremesa'                 -> qualquer família, 1 item (uma travessa/forma que sirva ~12 pessoas)
+//   'sobremesa'                 -> qualquer família, 1 travessa que sirva ~12 pessoas
 //   até 3 pessoas para a carne  -> 1 carne 'pequena'
 //   4 a 5 pessoas               -> 1 carne 'ave' ou 'grande'
 //   6 ou mais                   -> 'ave' + 1 'pequena'
+// Sobremesa: um item só, a família escolhe qual (pudim, pavê, mousse...), sempre em travessa.
+// Cota alta de propósito para não travar inscrições; ajuste na aba Carnes se quiser limitar.
 const SOBREMESAS_PADRAO = [
-  ['Pudim (forma grande)', 4, 'SIM', 'sobremesa'],
-  ['Pavê (travessa)', 4, 'SIM', 'sobremesa'],
-  ['Mousse (travessa)', 3, 'SIM', 'sobremesa'],
-  ['Torta gelada (travessa)', 3, 'SIM', 'sobremesa'],
-  ['Salada de frutas (travessa)', 3, 'SIM', 'sobremesa'],
-  ['Panetone ou chocotone (2 un.)', 3, 'SIM', 'sobremesa']
+  ['Sobremesa (travessa)', 60, 'SIM', 'sobremesa']
 ];
 const CARNES_PADRAO = [
   ['Ave natalina (peru ou chester)', 6, 'SIM', 'ave'],
