@@ -332,7 +332,7 @@ footer .brand{display:block;font-size:26px;color:var(--bege-claro);margin-bottom
     <div class="facts">
       <div class="fact reveal"><div class="k">Quando</div><div class="v">31 de dezembro</div><div class="small">Horário a confirmar</div></div>
       <div class="fact reveal"><div class="k">Quem vem</div><div class="v">Todas as famílias da CCFE</div><div class="small">Uma inscrição por família</div></div>
-      <div class="fact reveal"><div class="k">A ceia</div><div class="v">Cada família leva uma carne</div><div class="small">Você escolhe na inscrição</div></div>
+      <div class="fact reveal"><div class="k">A ceia</div><div class="v">Cada família leva algo para a ceia</div><div class="small">Sobremesa ou carne, você escolhe na inscrição</div></div>
     </div>
   </div>
 </section>
@@ -449,7 +449,7 @@ footer .brand{display:block;font-size:26px;color:var(--bege-claro);margin-bottom
     <h2 id="t-how" class="reveal">Leva 1 minuto.</h2>
     <ol class="reveal">
       <li><b>1</b><span>Seu nome, WhatsApp e quantos adultos e crianças vão.</span></li>
-      <li><b>2</b><span>A carne que sua família vai levar para a ceia.</span></li>
+      <li><b>2</b><span>O que sua família vai levar para a ceia: uma sobremesa ou uma carne.</span></li>
       <li><b>3</b><span>O pagamento, por Pix ou cartão em até 12x.<small class="precos-how"><span>Adultos e acima de 8 anos <b>R$ 30</b></span><span>Crianças de 4 a 8 anos <b>R$ 15</b></span><span>Até 4 anos <b>não pagam</b></span></small></span></li>
       <li><b>4</b><span>Pronto. Você recebe o ingresso da família.</span></li>
     </ol>
@@ -459,7 +459,7 @@ footer .brand{display:block;font-size:26px;color:var(--bege-claro);margin-bottom
           <div class="t-top"><span>Culto da Virada · Do Alto</span><span>Exemplo</span></div>
           <div class="t-route"><span class="from">2026</span><span class="arrow"></span><span class="gold">2027</span></div>
           <div class="t-name">Família Oliveira</div>
-          <div class="t-grid"><div><div class="k">Pessoas</div><div class="v">4</div></div><div><div class="k">Leva</div><div class="v">Pernil</div></div><div><div class="k">Pagamento</div><div class="v">Pago</div></div></div>
+          <div class="t-grid"><div><div class="k">Pessoas</div><div class="v">4</div></div><div><div class="k">Leva</div><div class="v">Pudim</div></div><div><div class="k">Pagamento</div><div class="v">Pago</div></div></div>
         </div>
         <div class="t-stub"><span class="code">VIR-0042</span><span class="barcode" aria-hidden="true"></span></div>
       </div>
@@ -486,7 +486,8 @@ footer .brand{display:block;font-size:26px;color:var(--bege-claro);margin-bottom
 const API_URL = "https://script.google.com/macros/s/AKfycbzPanMwb6ugDvWIXc40eFL53atPFDDYBPf63-1KL3X1Pip7WinA9NgGr0RcJFxpajbl/exec";
 // Usados só no modo de teste. Com API_URL preenchida, carnes e Pix vêm do Code.gs.
 const TESTE = {
-  carnes:[{tipo:"Ave natalina (peru ou chester)",grupo:"ave",restantes:4},{tipo:"Costelinha 3 kg",grupo:"pequena",restantes:2},{tipo:"Pernil",grupo:"grande",restantes:0},{tipo:"Tender 2 kg",grupo:"pequena",restantes:3},{tipo:"Lagarto recheado 2 kg",grupo:"pequena",restantes:1}],
+  carnes:[{tipo:"Ave natalina (peru ou chester)",grupo:"ave",restantes:4},{tipo:"Costelinha 3 kg",grupo:"pequena",restantes:2},{tipo:"Pernil",grupo:"grande",restantes:0},{tipo:"Tender 2 kg",grupo:"pequena",restantes:3},{tipo:"Lagarto recheado 2 kg",grupo:"pequena",restantes:1},
+    {tipo:"Pudim (forma grande)",grupo:"sobremesa",restantes:4},{tipo:"Pavê (travessa)",grupo:"sobremesa",restantes:4},{tipo:"Mousse (travessa)",grupo:"sobremesa",restantes:3},{tipo:"Torta gelada (travessa)",grupo:"sobremesa",restantes:0},{tipo:"Salada de frutas (travessa)",grupo:"sobremesa",restantes:3},{tipo:"Panetone ou chocotone (2 un.)",grupo:"sobremesa",restantes:2}],
   pagamento:{ativo:true,valor:20,checkout:true},limite:130,lugares:88
 };
 /* ======================================================== */
@@ -587,7 +588,7 @@ document.querySelectorAll(".reveal").forEach(el=>{if(el.getBoundingClientRect().
 const GRUPOS={
   a:{k:"adultos",nomes:"nomesA",rot:"Adultos e crianças acima de 8 anos",dica:"Valor inteiro, contando você",min:1,ph:"Pessoa"},
   b:{k:"c48",nomes:"nomesB",rot:"Crianças de 4 a 8 anos",dica:"Pagam meia",min:0,ph:"Criança"},
-  c:{k:"c04",nomes:"nomesC",rot:"Crianças até 4 anos",dica:"Não pagam e não contam para a carne",min:0,ph:"Criança"}};
+  c:{k:"c04",nomes:"nomesC",rot:"Crianças até 4 anos",dica:"Não pagam e não ocupam lugar",min:0,ph:"Criança"}};
 const LETICIA="5561984589268";
 const st={nomesA:[],nomesB:[],nomesC:[],lugares:999,step:0,nome:"",whats:"",adultos:2,c48:0,c04:0,carne:"",carne2:"",carnes:[],pag:null,aviso:"",res:null};
 const pc=()=>st.adultos+st.c48;                       // pessoas para a carne
@@ -604,14 +605,19 @@ const total=()=>st.res&&st.res.valor!=null&&st.res.valor!==""?Number(st.res.valo
 const grupos=(a,b,c)=>[`<b>${a}</b> acima de 8 anos`,b?`<b>${b}</b> de 4 a 8`:"",c?`<b>${c}</b> até 4`:""].filter(Boolean).join(", ");
 const leva=r=>r.carne+(r.carne2?" + "+r.carne2:"");
 
-/* Carnes permitidas para o tamanho da família (pessoas para a carne) */
-function opcoes(){const f=faixa(pc()),g=x=>st.carnes.filter(c=>x.includes(c.grupo));
-  if(f==="ate3")return{f,lista:g(["pequena"]),dica:"Para até 3 pessoas: escolha 1 carne."};
-  if(f==="4a5")return{f,lista:g(["ave","grande"]),dica:"Para 4 ou 5 pessoas: escolha 1 entre ave natalina e pernil."};
-  return{f,ave:g(["ave"])[0],lista:g(["pequena"]),dica:"Para 6 pessoas ou mais: a ave natalina é obrigatória, mais 1 carne pequena."}}
-function semOpcao(o){const tem=o.lista.some(c=>c.restantes>0);return o.f==="6mais"?(!o.ave||o.ave.restantes<=0||!tem):!tem}
-function ajustarCarnes(){const o=opcoes(),vale=t=>o.lista.some(c=>c.tipo===t&&c.restantes>0);
-  if(o.f==="6mais"){st.carne=o.ave&&o.ave.restantes>0?o.ave.tipo:"";if(!vale(st.carne2))st.carne2=""}
+/* O que a família pode levar. Sobremesa (grupo "sobremesa") vale para qualquer tamanho de família.
+   Carne depende do tamanho (pessoas para a carne) e só aparece enquanto houver vaga. */
+const doce=t=>st.carnes.some(c=>c.tipo===t&&c.grupo==="sobremesa");
+function opcoes(){const f=faixa(pc()),g=x=>st.carnes.filter(c=>x.includes(c.grupo)),doces=g(["sobremesa"]);
+  if(f==="ate3")return{f,doces,lista:g(["pequena"]),dica:"Para até 3 pessoas: 1 carne pequena."};
+  if(f==="4a5")return{f,doces,lista:g(["ave","grande"]),dica:"Para 4 ou 5 pessoas: ave natalina ou pernil."};
+  return{f,doces,ave:g(["ave"])[0],lista:g(["pequena"]),dica:"Para 6 pessoas ou mais: ave natalina e mais 1 carne pequena."}}
+function temCarne(o){const tem=o.lista.some(c=>c.restantes>0);return o.f==="6mais"?(!!o.ave&&o.ave.restantes>0&&tem):tem}
+const temDoce=o=>o.doces.some(c=>c.restantes>0);
+function ajustarCarnes(){const o=opcoes(),livre=t=>st.carnes.some(c=>c.tipo===t&&c.restantes>0),vale=t=>o.lista.some(c=>c.tipo===t&&c.restantes>0);
+  if(doce(st.carne)){if(!livre(st.carne))st.carne="";st.carne2="";return}
+  if(!temCarne(o)){st.carne=st.carne2="";return}
+  if(o.f==="6mais"){if(st.carne!==o.ave.tipo)st.carne="";if(!vale(st.carne2))st.carne2=""}
   else{if(!vale(st.carne))st.carne="";st.carne2=""}}
 
 async function load(){
@@ -620,7 +626,7 @@ async function load(){
 }
 function err(id,m){const e=$("#"+id);if(e)e.textContent=m;return!m}
 function infoFamilia(){const n=pc(),v=valorDe(st.adultos,st.c48);
-  return`Para a carne: <b>${n}</b> ${n===1?"pessoa":"pessoas"}${st.pag&&st.pag.ativo?` · Valor: <b>${brl(v)}</b>`:""}`}
+  return`Ocupam lugar: <b>${n}</b> ${n===1?"pessoa":"pessoas"}${st.pag&&st.pag.ativo?` · Valor: <b>${brl(v)}</b>`:""}`}
 
 function render(){let h="";
   if(st.step===0&&st.lugares<=0)h=`<div class="step"><h3>Inscrições encerradas</h3><p class="small">Todos os 130 lugares foram preenchidos. Fale com a Letícia se precisar de ajuda.</p></div>`;
@@ -639,19 +645,24 @@ function render(){let h="";
     <p class="small" style="margin:-14px 0 24px">Escreva o nome de cada pessoa da família. Ajuda a gente a receber todo mundo pelo nome.</p>
     <div class="names">${blocos}</div>
     <div class="err" id="e-nomes"></div>
-    <button class="btn btn-gold btn-wide" id="next3" style="margin-top:22px">Escolher a carne</button>
+    <button class="btn btn-gold btn-wide" id="next3" style="margin-top:22px">Escolher o que levar</button>
     <button class="back" id="back3">Voltar</button></div>`}
-  if(st.step===1){ajustarCarnes();const o=opcoes(),vazio=semOpcao(o),n=pc();
-    const card=(c,slot,sel,fixa)=>{const out=c.restantes<=0,low=!out&&c.restantes<=2,vagas=`<b>${c.restantes}</b> ${c.restantes===1?"vaga":"vagas"}`;
-      return`<button type="button" class="meat${out?" out":""}${low?" low":""}" data-meat="${esc(c.tipo)}" data-slot="${slot}"${fixa?' data-fixa="1"':""} aria-pressed="${sel}"${out?' aria-disabled="true"':""}><span class="n">${esc(c.tipo)}</span><span class="q">${out?"Esgotado":fixa?`Obrigatória · ${vagas}`:vagas}</span></button>`};
-    let corpo;
-    if(vazio)corpo=`<div class="notice" role="alert">As carnes do seu grupo esgotaram. Fale com a Letícia.</div>
-      <a class="btn btn-gold btn-wide" target="_blank" rel="noopener" href="https://wa.me/${LETICIA}?text=${encodeURIComponent(`Olá, Letícia! Quero inscrever a família ${sobrenome(st.nome)} (${n} pessoas para a carne) no Culto da Virada, mas as carnes do nosso grupo esgotaram.`)}">Falar com a Letícia</a>`;
-    else if(o.f==="6mais")corpo=`<div class="ngroup">Ave natalina</div><div class="meats">${card(o.ave,1,true,true)}</div>
-      <div class="ngroup" style="margin-top:18px">Mais 1 carne pequena</div><div class="meats">${o.lista.map(c=>card(c,2,st.carne2===c.tipo)).join("")}</div>`;
-    else corpo=`<div class="meats">${o.lista.map(c=>card(c,1,st.carne===c.tipo)).join("")}</div>`;
-    h=`<div class="step"><div class="stepno">3 de 3</div><h3>${o.f==="6mais"?"Quais carnes vocês levam?":"Qual carne vocês levam?"}</h3>
-    <p class="small" style="margin:-14px 0 20px">${esc(o.dica)} Sua família conta como <b>${n}</b> ${n===1?"pessoa":"pessoas"} para a carne.</p>
+  if(st.step===1){ajustarCarnes();const o=opcoes(),cd=temCarne(o),dd=temDoce(o),vazio=!cd&&!dd,n=pc();
+    const card=(c,slot,sel)=>{const out=c.restantes<=0,low=!out&&c.restantes<=2,vagas=`<b>${c.restantes}</b> ${c.restantes===1?"vaga":"vagas"}`;
+      return`<button type="button" class="meat${out?" out":""}${low?" low":""}" data-meat="${esc(c.tipo)}" data-slot="${slot}" aria-pressed="${sel}"${out?' aria-disabled="true"':""}><span class="n">${esc(c.tipo)}</span><span class="q">${out?"Esgotado":vagas}</span></button>`};
+    let corpo="";
+    if(vazio)corpo=`<div class="notice" role="alert">Os itens da ceia esgotaram. Fale com a Letícia.</div>
+      <a class="btn btn-gold btn-wide" target="_blank" rel="noopener" href="https://wa.me/${LETICIA}?text=${encodeURIComponent(`Olá, Letícia! Quero inscrever a família ${sobrenome(st.nome)} (${n} ${n===1?"pessoa":"pessoas"}) no Culto da Virada, mas os itens da ceia esgotaram.`)}">Falar com a Letícia</a>`;
+    else{
+      if(dd)corpo+=`<div class="ngroup">Sobremesa</div><p class="small" style="margin:-4px 0 12px">Uma travessa ou forma que sirva umas 12 pessoas.</p>
+        <div class="meats">${o.doces.map(c=>card(c,"d",st.carne===c.tipo)).join("")}</div>`;
+      if(cd){corpo+=`<div class="ngroup"${dd?' style="margin-top:26px"':""}>${dd?"Ou uma carne":"Carne"}</div><p class="small" style="margin:-4px 0 12px">${esc(o.dica)}</p>`;
+        corpo+=o.f==="6mais"?`<div class="meats">${card(o.ave,1,st.carne===o.ave.tipo)}</div>
+          <div class="ngroup" style="margin-top:14px">Mais 1 carne pequena</div><div class="meats">${o.lista.map(c=>card(c,2,st.carne2===c.tipo)).join("")}</div>`
+          :`<div class="meats">${o.lista.map(c=>card(c,1,st.carne===c.tipo)).join("")}</div>`}}
+    const sub=vazio?"":dd&&!cd?"A carne da ceia já está garantida. Escolha a sobremesa que sua família vai levar.":dd?"Escolha uma sobremesa ou uma carne.":"Escolha a carne que sua família vai levar.";
+    h=`<div class="step"><div class="stepno">3 de 3</div><h3>O que vocês levam para a ceia?</h3>
+    ${sub?`<p class="small" style="margin:-14px 0 20px">${sub}</p>`:""}
     ${st.aviso?`<div class="notice" role="alert">${esc(st.aviso)}</div>`:""}
     ${corpo}<div class="err" id="e-carne"></div>
     <p class="summary">${esc([...st.nomesA,...st.nomesB,...st.nomesC].join(", "))}<br>Família <b>${esc(sobrenome(st.nome))}</b> · ${grupos(st.adultos,st.c48,st.c04)}${st.pag&&st.pag.ativo?` · Valor <b>${brl(valorDe(st.adultos,st.c48))}</b>`:""} · WhatsApp <b>${esc(fone(st.whats))}</b></p>
@@ -688,18 +699,21 @@ function bind(){
   document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,d=+b.dataset.d;
     if(d>0&&k!=="c04"&&pc()>=st.lugares){err("e-fam",`Restam só ${st.lugares} lugares.`);return}
     err("e-fam","");st[k]=clamp(st[k]+d,k==="adultos"?1:0,20);$("#o-"+k).textContent=st[k];$("#pcInfo").innerHTML=infoFamilia()});
-  document.querySelectorAll("[data-meat]").forEach(b=>b.onclick=()=>{if(b.dataset.fixa)return;
+  document.querySelectorAll("[data-meat]").forEach(b=>b.onclick=()=>{
     const c=st.carnes.find(m=>m.tipo===b.dataset.meat);if(c.restantes<=0){err("e-carne","Essa já esgotou. Escolha outra.");return}
-    if(b.dataset.slot==="2")st.carne2=c.tipo;else st.carne=c.tipo;
-    document.querySelectorAll(`[data-meat][data-slot="${b.dataset.slot}"]`).forEach(y=>y.setAttribute("aria-pressed",y===b));err("e-carne","")});
+    const s=b.dataset.slot,o=opcoes();
+    if(s==="d"){st.carne=c.tipo;st.carne2=""}                                   // sobremesa: 1 item, qualquer família
+    else if(s==="2"){st.carne2=c.tipo;st.carne=o.ave.tipo}                       // 6+: carne pequena puxa a ave junto
+    else{st.carne=c.tipo;if(o.f!=="6mais"||doce(st.carne2))st.carne2=""}
+    document.querySelectorAll("[data-meat]").forEach(y=>y.setAttribute("aria-pressed",y.dataset.slot==="2"?y.dataset.meat===st.carne2:y.dataset.meat===st.carne));err("e-carne","")});
   const nx=$("#next");if(nx)nx.onclick=()=>{let ok=true;if(st.nome.trim().length<3)ok=err("e-nome","Escreva seu nome.")&&ok;if(!(st.whats.length===10||st.whats.length===11))ok=err("e-whats","Confira o número com DDD.")&&ok;if(!ok)return;if(pc()>st.lugares){err("e-fam",`Restam só ${st.lugares} lugares.`);return}fitNames();st.step=3;st.aviso="";render();toForm()};
   const bk=$("#back");if(bk)bk.onclick=()=>{st.step=3;render();toForm()};
   const bk3=$("#back3");if(bk3)bk3.onclick=()=>{st.step=0;render();toForm()};
   document.querySelectorAll("[data-nt]").forEach(x=>x.oninput=()=>{st[GRUPOS[x.dataset.nt].nomes][+x.dataset.ni]=x.value;x.classList.remove("bad");err("e-nomes","")});
   const n3=$("#next3");if(n3)n3.onclick=()=>{let bad=null;document.querySelectorAll("[data-nt]").forEach(x=>{if(x.value.trim().length<2){x.classList.add("bad");bad=bad||x}});
     if(bad){err("e-nomes","Preencha o nome de todas as pessoas.");bad.focus();return}st.step=1;st.aviso="";render();toForm()};
-  const sd=$("#send");if(sd)sd.onclick=()=>{if(!st.carne){err("e-carne","Escolha uma carne para continuar.");return}
-    if(faixa(pc())==="6mais"&&!st.carne2){err("e-carne","Escolha a carne pequena para continuar.");return}send()};
+  const sd=$("#send");if(sd)sd.onclick=()=>{if(!st.carne){err("e-carne","Escolha o que vocês vão levar.");return}
+    if(!doce(st.carne)&&faixa(pc())==="6mais"&&!st.carne2){err("e-carne","Escolha a carne pequena para continuar.");return}send()};
   const cp=$("#copy");if(cp)cp.onclick=()=>{const k=st.pag.chave;const ok=()=>{cp.textContent="Copiada";setTimeout(()=>cp.textContent="Copiar chave",1800)};
     try{navigator.clipboard.writeText(k).then(ok,()=>sel())}catch(e){sel()}};
   const pd=$("#payDemo");if(pd)pd.onclick=async()=>{pd.textContent="Abrindo a InfinitePay…";await new Promise(r=>setTimeout(r,900));st.res.pago=true;st.res.voltou=true;render();toForm()};
@@ -756,9 +770,9 @@ async function send(){
       st.step=2;render();toForm();if(j.ok)setTimeout(confetti,350);return}
     if(j.erro==="lotado"){st.lugares=j.lugares;st.step=0;render();err("e-fam",j.lugares>0?`Restam só ${j.lugares} lugares. Ajuste o número de pessoas.`:"As vagas acabaram.");return}
     if(j.erro==="esgotado"){st.carnes=j.carnes||st.carnes;if(j.qual===st.carne)st.carne="";if(j.qual===st.carne2)st.carne2="";
-      st.aviso=`As vagas de ${j.qual||"uma das carnes"} acabaram agora há pouco. Escolha outra.`;st.step=1;render();return}
+      st.aviso=`As vagas de ${j.qual||"um dos itens"} acabaram agora há pouco. Escolha outro.`;st.step=1;render();return}
     if(j.erro==="carne_invalida"){st.carnes=j.carnes||st.carnes;st.carne=st.carne2="";
-      st.aviso="Essa escolha de carne não vale para o tamanho da sua família. Escolha de novo.";st.step=1;render();return}
+      st.aviso="Essa escolha não vale para o tamanho da sua família. Escolha de novo.";st.step=1;render();return}
     throw 0;
   }catch(e){st.step=1;render();err("e-send","Não deu para enviar. Confira a internet e toque em Confirmar de novo.")}
 }
