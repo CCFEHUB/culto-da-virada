@@ -5,8 +5,8 @@
  * 3. Rode a função setup() uma vez (cria as abas, apaga as antigas e aplica o estilo).
  * 4. Implantar > Nova implantação > App da Web. Executar como: Eu. Acesso: Qualquer pessoa.
  * 5. Cole a URL gerada na constante API_URL do index.html.
- * Sobremesas (dez/2026): com a planilha já em uso, NÃO precisa rodar setup() de novo. Rode só abrirSobremesas() uma vez
- *    e depois publique a nova versão, como explicado na linha abaixo.
+ * Dez/2026: com a planilha já em uso, NÃO rode setup() de novo. abrirSobremesas() e ajustarCeia() já foram rodadas;
+ *    para mudar cotas depois, edite a aba Carnes direto.
  *    Ao mudar este código depois: Implantar > Gerenciar implantações > Editar > Nova versão (a URL continua a mesma).
  */
 
@@ -54,23 +54,32 @@ const COLS = ['id', 'data_hora', 'responsavel', 'whatsapp', 'adultos', 'criancas
 const C = { id: 0, nome: 2, whats: 3, adultos: 4, c48: 5, c04: 6, pc: 7, carne: 8, carne2: 9, valor: 10, status: 11, link: 12, trans: 13,
             nomesA: 14, nomesB: 15, nomesC: 16 };
 
-// Itens da ceia (aba Carnes) e grupos. Grupo decide quem pode escolher:
-//   'sobremesa'                 -> qualquer família, 1 travessa que sirva ~12 pessoas
-//   até 3 pessoas para a carne  -> 1 carne 'pequena'
-//   4 a 5 pessoas               -> 1 carne 'ave' ou 'grande'
-//   6 ou mais                   -> 'ave' + 1 'pequena'
-// Sobremesa: um item só, a família escolhe qual (pudim, pavê, mousse...), sempre em travessa.
-// Cota alta de propósito para não travar inscrições; ajuste na aba Carnes se quiser limitar.
+// Itens da ceia (aba Carnes). O grupo decide quem pode escolher a carne:
+//   'livre'  -> qualquer família (ex.: lombo)
+//   'ave', 'grande' -> famílias de 4 pessoas ou mais
+//   'pequena' -> regra antiga (até 3 pessoas / complemento da ave); esgotadas e fechadas
+// O que cada família leva ("pessoas" = acima de 4 anos):
+//   até 3 pessoas -> 1 carne 'livre'                ou 1 travessa de sobremesa
+//   4 a 5         -> 1 carne 'livre'/'ave'/'grande' ou 2 travessas de sobremesa
+//   6 ou mais     -> 1 carne 'livre'/'ave'/'grande' + 1 travessa, ou 2 travessas de sobremesa
+// Sobremesa: um item só (a família escolhe qual: pudim, pavê, mousse...), sempre em travessa.
+// Cada travessa gasta 1 vaga da cota. Cota alta de propósito para não travar inscrições.
+const SOBREMESA = 'Sobremesa (travessa)';
 const SOBREMESAS_PADRAO = [
-  ['Sobremesa (travessa)', 60, 'SIM', 'sobremesa']
+  [SOBREMESA, 80, 'SIM', 'sobremesa']
 ];
+const CARNE_POR_FAIXA = { ate3: ['livre'], '4a5': ['livre', 'ave', 'grande'], '6mais': ['livre', 'ave', 'grande'] };
 const CARNES_PADRAO = [
   ['Ave natalina (peru ou chester)', 6, 'SIM', 'ave'],
   ['Costelinha 3 kg', 5, 'SIM', 'pequena'],
   ['Pernil', 3, 'SIM', 'grande'],
   ['Tender 2 kg', 5, 'SIM', 'pequena'],
-  ['Lagarto recheado 2 kg', 4, 'SIM', 'pequena']
+  ['Lagarto recheado 2 kg', 4, 'SIM', 'pequena'],
+  ['Lombo 2 kg', 3, 'SIM', 'livre']
 ].concat(SOBREMESAS_PADRAO);
+
+/** Texto do que a família leva: "2× Sobremesa (travessa)" ou "Pernil + Sobremesa (travessa)". */
+function levaTxt_(c1, c2) { return !c2 ? c1 : c1 === c2 ? '2× ' + c1 : c1 + ' + ' + c2; }
 const TIPO_PESSOA = { a: 'adulto', b: '4 a 8', c: 'até 4' };
 
 /** Faixa da família pelo número de pessoas para a carne. */
@@ -137,7 +146,7 @@ function setup() {
     if (faltam.length) c.getRange(c.getLastRow() + 1, 1, faltam.length, 4).setValues(faltam);
   }
   c.getRange('C2:C').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['SIM', 'NÃO']).build());
-  c.getRange('D2:D').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['ave', 'grande', 'pequena', 'sobremesa']).build());
+  c.getRange('D2:D').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['ave', 'grande', 'pequena', 'livre', 'sobremesa']).build());
   estilizarAba_(c, 4, [260, 70, 70, 90]);
   c.getRange('B2:C').setHorizontalAlignment('center');
   c.getRange('D2:D').setHorizontalAlignment('center');
@@ -252,6 +261,26 @@ function abrirSobremesas() {
   SpreadsheetApp.getActive().getSheetByName(ABA_PAINEL)?.getRange('A12').setValue('Item da ceia');
 }
 
+/**
+ * Ajuste de dez/2026. Rode UMA vez (não mexe em inscrições nem no Painel):
+ * - Ave natalina: cota 8 (+2 chesters) e reabre;  Pernil: reabre (a vaga que sobrou);
+ * - acrescenta Lombo 2 kg (cota 3, qualquer família);  Sobremesa: cota 80.
+ * As carnes pequenas continuam fechadas.
+ */
+function ajustarCeia() {
+  const c = SpreadsheetApp.getActive().getSheetByName(ABA_CARNES);
+  c.getRange('D2:D').setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['ave', 'grande', 'pequena', 'livre', 'sobremesa']).build());
+  const v = c.getRange(2, 1, Math.max(1, c.getLastRow() - 1), 4).getValues();
+  const linha = t => v.findIndex(r => String(r[0]).trim() === t) + 2;   // 1 = não achou
+  const ave = linha('Ave natalina (peru ou chester)'), pernil = linha('Pernil'), doce = linha(SOBREMESA);
+  if (ave > 1) c.getRange(ave, 2, 1, 2).setValues([[8, 'SIM']]);
+  if (pernil > 1) c.getRange(pernil, 3).setValue('SIM');
+  if (doce > 1) c.getRange(doce, 2).setValue(80);
+  else c.getRange(c.getLastRow() + 1, 1, 1, 4).setValues(SOBREMESAS_PADRAO);
+  if (linha('Lombo 2 kg') < 2) c.getRange(c.getLastRow() + 1, 1, 1, 4).setValues([['Lombo 2 kg', 3, 'SIM', 'livre']]);
+}
+
 // ---------- utilidades ----------
 const json_ = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 const aba_ = () => SpreadsheetApp.getActive().getSheetByName(ABA_INSC);
@@ -291,15 +320,21 @@ function valor_(adultos, c48) {
  */
 function validarCarnes_(pc, carne, carne2, carnes) {
   const acha = t => carnes.find(c => c.tipo === t);
-  const a = acha(carne), b = carne2 ? acha(carne2) : null;
+  const doce = carnes.find(c => c.grupo === 'sobremesa');
   const f = faixa_(pc);
-  let valido = false;
-  if (a && a.grupo === 'sobremesa') valido = !carne2;            // sobremesa vale para qualquer família
-  else if (f === 'ate3') valido = !!a && a.grupo === 'pequena' && !carne2;
-  else if (f === '4a5') valido = !!a && (a.grupo === 'ave' || a.grupo === 'grande') && !carne2;
-  else if (f === '6mais') valido = !!a && a.grupo === 'ave' && !!b && b.grupo === 'pequena';
+  const a = acha(carne);
+  let b = null, valido = false;
+  if (a && a.grupo === 'sobremesa') {                  // só sobremesa: 1 travessa até 3 pessoas, 2 a partir de 4
+    valido = true;
+    b = f === 'ate3' ? null : a;
+  } else if (a && CARNE_POR_FAIXA[f].indexOf(a.grupo) >= 0) {   // carne; 6+ leva também 1 travessa
+    valido = f !== '6mais' || !!doce;
+    b = f === '6mais' ? doce : null;
+  }
   if (!valido) return { ok: false, erro: 'carne_invalida', faixa: f, carnes: carnes };
-  const esg = [a, b].filter(Boolean).find(x => x.restantes <= 0);
+  const precisa = {};
+  [a, b].filter(Boolean).forEach(x => { precisa[x.tipo] = (precisa[x.tipo] || 0) + 1; });
+  const esg = [a, b].filter(Boolean).find(x => x.restantes < precisa[x.tipo]);
   if (esg) return { ok: false, erro: 'esgotado', qual: esg.tipo, carnes: carnes };
   return { ok: true, carne: a.tipo, carne2: b ? b.tipo : '' };
 }
@@ -376,7 +411,7 @@ function inscrever_(d) {
     valor = valor_(adultos, c48);
     sh.appendRow([id, new Date(), nome, whats, adultos, c48, c04, pc, escolha.carne, escolha.carne2, valor,
                   valor > 0 ? 'pendente' : 'isento', '', '', nomesA.join(', '), nomesB.join(', '), nomesC.join(', ')]);
-    const leva = escolha.carne + (escolha.carne2 ? ' + ' + escolha.carne2 : '');
+    const leva = levaTxt_(escolha.carne, escolha.carne2);
     const pe = SpreadsheetApp.getActive().getSheetByName(ABA_PESSOAS);
     const linhasP = [].concat(
       nomesA.map(n => [id, n, TIPO_PESSOA.a, nome, whats, leva]),
@@ -397,7 +432,7 @@ function inscrever_(d) {
 
   const todos = [...nomesA, ...nomesB, ...nomesC].join(', ');
   avisar_(`Nova inscrição no Culto da Virada\n${id} · ${nome}\n${adultos} acima de 8, ${c48} de 4 a 8, ${c04} até 4\n` +
-          `Leva: ${escolha.carne}${escolha.carne2 ? ' + ' + escolha.carne2 : ''}\nQuem vai: ${todos}\nWhatsApp: ${whats}` +
+          `Leva: ${levaTxt_(escolha.carne, escolha.carne2)}\nQuem vai: ${todos}\nWhatsApp: ${whats}` +
           (valor > 0 ? `\nPagamento: R$ ${valor} (pendente)` : ''));
 
   return { ok: true, id: id, nome: nome, nomes: todos, adultos: adultos, criancas_4a8: c48, criancas_ate4: c04, pessoas_carne: pc,
