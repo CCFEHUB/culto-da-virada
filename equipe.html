@@ -48,6 +48,21 @@ label{display:block;font-size:13px;color:var(--areia);margin:0 0 6px}
 .actsF{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.actsF button{flex:1}
 .login{max-width:360px;margin:12vh auto 0}
 .empty{text-align:center;color:var(--areia);padding:30px 0}
+.tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.tabs button{background:transparent;color:var(--areia);border-radius:10px 10px 0 0;padding:11px 14px;border-bottom:2px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--bege);border-bottom-color:var(--ouro)}
+.tbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.tbar button{padding:9px 14px;font-size:14px}
+.grid{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:max-content;min-width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:top}
+th{position:sticky;top:0;background:var(--noite2);color:var(--ouro);font-weight:600;cursor:pointer;user-select:none;z-index:1}
+th.num,td.num{text-align:right}
+th[data-dir="asc"]::after{content:" ▲"}th[data-dir="desc"]::after{content:" ▼"}
+tbody tr:nth-child(even){background:rgba(248,241,214,.03)}
+tbody tr{cursor:pointer}tbody tr:hover{background:rgba(233,196,106,.1)}
+.cut{max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tfoot td{position:sticky;bottom:0;background:var(--noite2);font-weight:600;border-top:1px solid var(--line-strong,rgba(233,196,106,.5))}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -70,7 +85,13 @@ label{display:block;font-size:13px;color:var(--areia);margin:0 0 6px}
     <div class="itens" id="itens"></div>
     <div class="tools"><input id="busca" type="search" placeholder="Buscar nome, WhatsApp, pessoa ou VIR-…">
       <select id="filtro"><option value="">Todos</option><option value="pendente">Pendentes</option><option value="pago">Pagos</option><option value="isento">Isentos</option></select></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="cards" aria-selected="true">Famílias</button>
+      <button role="tab" data-tab="fam" aria-selected="false">Planilha</button>
+      <button role="tab" data-tab="pes" aria-selected="false">Pessoas</button>
+    </div>
     <div id="lista"></div>
+    <div id="tabela" hidden><div class="tbar"><span class="muted" id="tinfo"></span><button class="ghost" id="bCsv">Baixar planilha (CSV)</button></div><div class="grid" id="grid"></div></div>
   </div>
 </div>
 
@@ -145,9 +166,43 @@ function desenhar(){
     .map(([v,l,a])=>`<div class="stat${a?" alert":""}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
   $("#itens").innerHTML=D.itens.map(i=>`<span class="chip${i.ativo?"":" off"}${i.restantes<=0?" zero":""}">${esc(i.tipo)}: <b>${i.restantes}</b> de ${i.cota}${i.ativo?"":" · fechado no site"}</span>`).join("");
   lista()}
+function filtrados(){const q=$("#busca").value.trim().toLowerCase(),qd=dig(q),f=$("#filtro").value;
+  return D.inscricoes.filter(r=>(!f||r.pagamento===f)&&(!q||[r.id,r.responsavel,r.nomesA,r.nomesB,r.nomesC,r.carne,r.carne2].join(" ").toLowerCase().includes(q)||(qd.length>=4&&r.whatsapp.includes(qd))))}
+
+/* ---------- abas Planilha (uma linha por família) e Pessoas (uma linha por pessoa) ---------- */
+let aba="cards",ordem={fam:{k:"id",d:"asc"},pes:{k:"nome",d:"asc"}};
+const nomesDe=t=>linhas(t||"");
+const COLS_FAM=[["id","Inscrição"],["data","Data"],["responsavel","Responsável"],["whatsapp","WhatsApp"],["adultos","Acima de 8",1],["c48","4 a 8",1],["c04","Até 4",1],["total","Total",1],["leva","Leva"],["valor","Valor",1],["pagamento","Pagamento"],["nomes","Pessoas"]];
+const COLS_PES=[["nome","Nome"],["faixa","Idade"],["responsavel","Família de"],["id","Inscrição"],["whatsapp","WhatsApp"],["leva","Leva"],["pagamento","Pagamento"]];
+function linhasFam(rs){return rs.map(r=>({...r,total:r.adultos+r.c48+r.c04,leva:levaTxt(r.carne,r.carne2),nomes:[r.nomesA,r.nomesB,r.nomesC].filter(Boolean).join(", ")}))}
+function linhasPes(rs){const out=[];rs.forEach(r=>{const leva=levaTxt(r.carne,r.carne2),base={responsavel:r.responsavel,id:r.id,whatsapp:r.whatsapp,leva,pagamento:r.pagamento};
+  const add=(lista,faixa,n)=>{const ns=nomesDe(lista);for(let i=0;i<n;i++)out.push({...base,nome:ns[i]||"(sem nome)",faixa})};
+  add(r.nomesA,"Acima de 8",Math.max(r.adultos,nomesDe(r.nomesA).length));add(r.nomesB,"4 a 8",Math.max(r.c48,nomesDe(r.nomesB).length));add(r.nomesC,"Até 4",Math.max(r.c04,nomesDe(r.nomesC).length))});return out}
+function ordenar(rows,o,cols){const num=(cols.find(c=>c[0]===o.k)||[])[2];const m=o.d==="asc"?1:-1;
+  return rows.slice().sort((a,b)=>num?(a[o.k]-b[o.k])*m:String(a[o.k]).localeCompare(String(b[o.k]),"pt-BR",{numeric:true})*m)}
+function celula(c,r){const v=r[c[0]];if(c[0]==="valor")return brl(v);if(c[0]==="whatsapp")return fone(v);return v}
+function tabela(){const fam=aba==="fam",cols=fam?COLS_FAM:COLS_PES,o=ordem[aba],rs=filtrados();
+  const rows=ordenar(fam?linhasFam(rs):linhasPes(rs),o,cols);
+  const tot=linhasFam(rs).reduce((t,r)=>{["adultos","c48","c04","total","valor"].forEach(k=>t[k]=(t[k]||0)+r[k]);return t},{});
+  $("#tinfo").textContent=fam?`${rows.length} ${rows.length===1?"família":"famílias"}`:`${rows.length} ${rows.length===1?"pessoa":"pessoas"} · ${tot.adultos||0} acima de 8, ${tot.c48||0} de 4 a 8, ${tot.c04||0} até 4`;
+  $("#grid").innerHTML=`<table><thead><tr>${cols.map(c=>`<th data-k="${c[0]}"${c[2]?' class="num"':""}${o.k===c[0]?` data-dir="${o.d}"`:""}>${c[1]}</th>`).join("")}</tr></thead>
+  <tbody>${rows.map(r=>`<tr data-id="${esc(r.id)}">${cols.map(c=>`<td${c[2]?' class="num"':""}${c[0]==="nomes"?` title="${esc(r.nomes)}"`:""}>${c[0]==="nomes"?`<div class="cut">${esc(r.nomes)}</div>`:esc(celula(c,r))}</td>`).join("")}</tr>`).join("")}</tbody>
+  ${fam?`<tfoot><tr>${cols.map(c=>`<td${c[2]?' class="num"':""}>${c[0]==="id"?"Total":c[2]?esc(c[0]==="valor"?brl(tot.valor||0):tot[c[0]]||0):""}</td>`).join("")}</tr></tfoot>`:""}</table>`;
+  document.querySelectorAll("#grid th").forEach(th=>th.onclick=()=>{const k=th.dataset.k;ordem[aba]={k,d:o.k===k&&o.d==="asc"?"desc":"asc"};tabela()});
+  document.querySelectorAll("#grid tbody tr").forEach(tr=>tr.onclick=()=>abrir(D.inscricoes.find(r=>r.id===tr.dataset.id)));
+  return{cols,rows}}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{aba=b.dataset.tab;
+  document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));
+  $("#lista").hidden=aba!=="cards";$("#tabela").hidden=aba==="cards";lista()});
+$("#bCsv").onclick=()=>{const {cols,rows}=tabela();
+  const cel=v=>{v=String(v??"");return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const txt="\ufeff"+[cols.map(c=>c[1]).join(";")].concat(rows.map(r=>cols.map(c=>cel(c[0]==="valor"?String(r.valor).replace(".",","):r[c[0]])).join(";"))).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/csv;charset=utf-8"}));
+  a.download=`culto-da-virada-${aba==="fam"?"familias":"pessoas"}-${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+
 function lista(){
-  const q=$("#busca").value.trim().toLowerCase(),qd=dig(q),f=$("#filtro").value;
-  const rs=D.inscricoes.filter(r=>(!f||r.pagamento===f)&&(!q||[r.id,r.responsavel,r.nomesA,r.nomesB,r.nomesC,r.carne].join(" ").toLowerCase().includes(q)||(qd.length>=4&&r.whatsapp.includes(qd)))).slice().reverse();
+  if(aba!=="cards"){tabela();return}
+  const rs=filtrados().slice().reverse();
   $("#lista").innerHTML=rs.length?rs.map(r=>{const tot=r.adultos+r.c48+r.c04;
     return`<div class="fam"><div class="h"><div class="n">${esc(r.responsavel)}<span class="id">${esc(r.id)} · ${esc(r.data)}</span></div><span class="tag ${esc(r.pagamento)}">${esc(r.pagamento||"—")}</span></div>
     <div class="d"><b>${tot}</b> ${tot===1?"pessoa":"pessoas"} (${r.adultos} acima de 8${r.c48?`, ${r.c48} de 4 a 8`:""}${r.c04?`, ${r.c04} até 4`:""}) · Leva <b>${esc(levaTxt(r.carne,r.carne2))}</b> · ${brl(r.valor)}</div>
