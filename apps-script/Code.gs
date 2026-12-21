@@ -459,7 +459,7 @@ function definirSenhaEquipe() {
 /** Próximo id: maior número já usado + 1 (não repete id quando uma inscrição é apagada). */
 function proximoId_(linhas) {
   const n = linhas.reduce((m, r) => Math.max(m, Number(String(r[C.id]).replace(/\D/g, '')) || 0), 0);
-  return 'VIR-' + String(n + 1).padStart(4, '0');
+  return 'VIR-' + String(Math.max(n, linhas.length) + 1).padStart(4, '0');
 }
 
 function linhaObj_(r) {
