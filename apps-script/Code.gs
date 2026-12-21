@@ -292,16 +292,17 @@ const aba_ = () => SpreadsheetApp.getActive().getSheetByName(ABA_INSC);
 const usaCheckout_ = () => PAGAMENTO.ativo && !!PAGAMENTO.infinitepay_handle;
 
 /** Carnes ativas com grupo e vagas. A carne2 (famílias de 6+) também consome cota. */
-function carnesDisponiveis_(linhasInsc) {
+function carnesDisponiveis_(linhasInsc, todas) {
   const ss = SpreadsheetApp.getActive();
   const c = ss.getSheetByName(ABA_CARNES).getDataRange().getValues().slice(1);
   const ins = linhasInsc || ss.getSheetByName(ABA_INSC).getDataRange().getValues().slice(1);
   const usadas = {};
   ins.forEach(r => [r[C.carne], r[C.carne2]].forEach(t => { t = String(t || '').trim(); if (t) usadas[t] = (usadas[t] || 0) + 1; }));
-  return c.filter(r => String(r[0]).trim() && String(r[2]).trim().toUpperCase() === 'SIM')
+  return c.filter(r => String(r[0]).trim() && (todas || String(r[2]).trim().toUpperCase() === 'SIM'))
           .map(r => {
             const tipo = String(r[0]).trim();
             return { tipo: tipo, grupo: String(r[3] || '').trim().toLowerCase(), cota: Number(r[1]) || 0,
+                     ativo: String(r[2]).trim().toUpperCase() === 'SIM',
                      restantes: Math.max(0, (Number(r[1]) || 0) - (usadas[tipo] || 0)) };
           });
 }
@@ -375,6 +376,7 @@ function doPost(e) {
     return json_({ ok: true });
   }
   if (d.acao === 'confirmar') return json_(confirmar_(d));   // retorno do checkout no site
+  if (String(d.acao || '').indexOf('equipe') === 0) return json_(equipe_(d));   // página da equipe
   return json_(inscrever_(d));
 }
 
@@ -412,7 +414,7 @@ function inscrever_(d) {
     escolha = validarCarnes_(pc, carne, carne2, carnesDisponiveis_(linhas));
     if (!escolha.ok) return escolha;
 
-    id = 'VIR-' + String(linhas.length + 1).padStart(4, '0');
+    id = proximoId_(linhas);
     valor = valor_(adultos, c48);
     sh.appendRow([id, new Date(), nome, whats, adultos, c48, c04, pc, escolha.carne, escolha.carne2, valor,
                   valor > 0 ? 'pendente' : 'isento', '', '', nomesA.join(', '), nomesB.join(', '), nomesC.join(', ')]);
@@ -442,6 +444,136 @@ function inscrever_(d) {
 
   return { ok: true, id: id, nome: nome, nomes: todos, adultos: adultos, criancas_4a8: c48, criancas_ate4: c04, pessoas_carne: pc,
            carne: escolha.carne, carne2: escolha.carne2, valor: valor, pago: false, link: link };
+}
+
+// ---------- EQUIPE: página equipe.html (senha nas Propriedades do script, nunca no código) ----------
+const ESTADOS = ['pendente', 'pago', 'isento'];
+
+/** Rode uma vez: cria a senha da equipe e mostra no Registro de execução. Rodar de novo troca a senha. */
+function definirSenhaEquipe() {
+  const s = Utilities.getUuid().replace(/-/g, '').slice(0, 10);
+  PropertiesService.getScriptProperties().setProperty('SENHA_EQUIPE', s);
+  console.log('Senha da equipe: ' + s);
+}
+
+/** Próximo id: maior número já usado + 1 (não repete id quando uma inscrição é apagada). */
+function proximoId_(linhas) {
+  const n = linhas.reduce((m, r) => Math.max(m, Number(String(r[C.id]).replace(/\D/g, '')) || 0), 0);
+  return 'VIR-' + String(n + 1).padStart(4, '0');
+}
+
+function linhaObj_(r) {
+  const dt = r[1] instanceof Date ? Utilities.formatDate(r[1], 'America/Sao_Paulo', 'dd/MM HH:mm') : String(r[1] || '');
+  return { id: String(r[C.id]), data: dt, responsavel: String(r[C.nome]), whatsapp: String(r[C.whats]),
+           adultos: Number(r[C.adultos]) || 0, c48: Number(r[C.c48]) || 0, c04: Number(r[C.c04]) || 0,
+           carne: String(r[C.carne] || ''), carne2: String(r[C.carne2] || ''), valor: Number(r[C.valor]) || 0,
+           pagamento: String(r[C.status] || ''), link: String(r[C.link] || ''),
+           nomesA: String(r[C.nomesA] || ''), nomesB: String(r[C.nomesB] || ''), nomesC: String(r[C.nomesC] || '') };
+}
+
+function equipe_(d) {
+  const senha = PropertiesService.getScriptProperties().getProperty('SENHA_EQUIPE');
+  if (!senha || String(d.senha || '') !== senha) { Utilities.sleep(1500); return { ok: false, erro: 'senha' }; }
+  if (d.acao === 'equipe_salvar') return equipeSalvar_(d);
+  if (d.acao === 'equipe_apagar') return equipeApagar_(d);
+  return equipeDados_();
+}
+
+function equipeDados_() {
+  const linhas = aba_().getDataRange().getValues().slice(1).filter(r => String(r[C.id]).trim());
+  return { ok: true, inscricoes: linhas.map(linhaObj_), itens: carnesDisponiveis_(linhas, true),
+           limite: LIMITE_PESSOAS, lugares: LIMITE_PESSOAS - linhas.reduce((t, r) => t + (Number(r[C.pc]) || 0), 0),
+           valor: PAGAMENTO.valor, checkout: usaCheckout_() };
+}
+
+/** Linhas da família na aba Pessoas: apaga as antigas e grava as novas. */
+function pessoasFamilia_(id, nome, whats, leva, nomesA, nomesB, nomesC) {
+  const pe = SpreadsheetApp.getActive().getSheetByName(ABA_PESSOAS);
+  if (!pe) return;
+  const v = pe.getDataRange().getValues();
+  for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === id) pe.deleteRow(i + 1);
+  const novas = [].concat(
+    nomesA.map(n => [id, n, TIPO_PESSOA.a, nome, whats, leva]),
+    nomesB.map(n => [id, n, TIPO_PESSOA.b, nome, whats, leva]),
+    nomesC.map(n => [id, n, TIPO_PESSOA.c, nome, whats, leva]));
+  if (novas.length) pe.getRange(pe.getLastRow() + 1, 1, novas.length, 6).setValues(novas);
+}
+
+/**
+ * Cria ou corrige uma inscrição pela equipe. A equipe pode passar do limite de lugares
+ * e escolher qualquer item da aba Carnes (até esgotado ou fechado): a página avisa, não bloqueia.
+ */
+function equipeSalvar_(d) {
+  const nome = String(d.responsavel || '').trim().slice(0, 80);
+  const whats = String(d.whatsapp || '').replace(/\D/g, '');
+  const inteiro = v => { const n = Number(v === undefined || v === '' ? 0 : v); return Number.isInteger(n) && n >= 0 && n <= 30 ? n : NaN; };
+  const adultos = inteiro(d.adultos), c48 = inteiro(d.criancas_4a8), c04 = inteiro(d.criancas_ate4);
+  const limpa = a => (Array.isArray(a) ? a : []).map(x => String(x || '').trim().slice(0, 60)).filter(String);
+  const nomesA = limpa(d.nomes_adultos), nomesB = limpa(d.nomes_4a8), nomesC = limpa(d.nomes_ate4);
+  const carne = String(d.carne || '').trim(), carne2 = String(d.carne2 || '').trim();
+  const status = ESTADOS.indexOf(d.pagamento) >= 0 ? d.pagamento : 'pendente';
+  if (nome.length < 3) return { ok: false, erro: 'Escreva o nome do responsável.' };
+  if (!(whats.length === 10 || whats.length === 11)) return { ok: false, erro: 'Confira o WhatsApp com DDD.' };
+  if (!(adultos >= 1) || isNaN(c48) || isNaN(c04)) return { ok: false, erro: 'Confira o número de pessoas (pelo menos 1 acima de 8 anos).' };
+  const itens = carnesDisponiveis_(null, true).map(c => c.tipo);
+  if (!carne || itens.indexOf(carne) < 0 || (carne2 && itens.indexOf(carne2) < 0)) return { ok: false, erro: 'Escolha o que a família leva.' };
+  const pc = adultos + c48;
+  const valor = d.valor === '' || d.valor === undefined || d.valor === null ? valor_(adultos, c48) : Math.max(0, Math.round(Number(d.valor) * 100) / 100);
+  if (isNaN(valor)) return { ok: false, erro: 'Confira o valor.' };
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok: false, erro: 'A planilha está ocupada. Tente de novo.' };
+  let id, linhaN, link;
+  try {
+    const sh = aba_();
+    const v = sh.getDataRange().getValues();
+    const linhas = v.slice(1);
+    const editando = String(d.id || '').trim();
+    const dup = linhas.find(r => String(r[C.whats]).replace(/\D/g, '') === whats && String(r[C.id]) !== editando);
+    if (dup) return { ok: false, erro: `Esse WhatsApp já está na inscrição ${dup[C.id]} (${dup[C.nome]}).` };
+    const nomesTxt = [nomesA.join(', '), nomesB.join(', '), nomesC.join(', ')];
+    if (editando) {
+      const i = linhas.findIndex(r => String(r[C.id]) === editando);
+      if (i < 0) return { ok: false, erro: 'Essa inscrição não existe mais. Atualize a página.' };
+      const r = linhas[i];
+      id = editando; linhaN = i + 2;
+      link = String(r[C.link] || '');
+      if (status !== 'pendente' || Number(r[C.valor]) !== valor) link = '';   // link antigo cobraria o valor errado
+      sh.getRange(linhaN, C.nome + 1, 1, COLS.length - C.nome).setValues([[nome, whats, adultos, c48, c04, pc, carne, carne2, valor,
+        status, link, r[C.trans], nomesTxt[0], nomesTxt[1], nomesTxt[2]]]);
+    } else {
+      id = proximoId_(linhas);
+      link = '';
+      sh.appendRow([id, new Date(), nome, whats, adultos, c48, c04, pc, carne, carne2, valor, status, '', '',
+                    nomesTxt[0], nomesTxt[1], nomesTxt[2]]);
+      linhaN = sh.getLastRow();
+    }
+    pessoasFamilia_(id, nome, whats, levaTxt_(carne, carne2), nomesA, nomesB, nomesC);
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
+  if (status === 'pendente' && valor > 0 && !link && usaCheckout_()) {
+    link = criarLink_(id, nome, whats, valor);
+    if (link) aba_().getRange(linhaN, C.link + 1).setValue(link);
+  }
+  return Object.assign(equipeDados_(), { salvo: id, link: link });
+}
+
+function equipeApagar_(d) {
+  const id = String(d.id || '').trim();
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok: false, erro: 'A planilha está ocupada. Tente de novo.' };
+  try {
+    const achou = acharLinha_(id);
+    if (!achou) return { ok: false, erro: 'Essa inscrição não existe mais. Atualize a página.' };
+    aba_().deleteRow(achou.n);
+    pessoasFamilia_(id, '', '', '', [], [], []);
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
+  return Object.assign(equipeDados_(), { apagado: id });
 }
 
 function criarLink_(id, nome, whats, valor) {

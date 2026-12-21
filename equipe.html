@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Equipe · Culto da Virada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{--vinho:#7B1830;--vp:#4D0011;--noite:#1C0006;--noite2:#2E000A;--ouro:#E9C46A;--bege:#F8F1D6;--areia:#DBBE9B;--rose:#D9A19B;
+  --line:rgba(219,190,155,.22);--card:rgba(248,241,214,.06);
+  --fd:"Bricolage Grotesque","Hanken Grotesk",system-ui,sans-serif;--fu:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--noite);color:var(--bege);font:16px/1.5 var(--fu);-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 60px}
+h1{font:700 26px/1.1 var(--fd);letter-spacing:-.03em;margin:0}
+h2{font:700 20px/1.2 var(--fd);margin:0 0 14px}
+.muted{color:var(--areia);font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+button,.btn{font:600 15px/1 var(--fu);border:0;border-radius:999px;padding:13px 18px;cursor:pointer;color:var(--vp);background:var(--ouro);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.ghost,.btn.ghost{background:transparent;color:var(--bege);border:1px solid var(--line)}
+button.danger{background:transparent;color:var(--rose);border:1px solid rgba(217,161,155,.45)}
+button:disabled{opacity:.5;cursor:wait}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);color:var(--bege);font:500 16px/1.3 var(--fu);padding:12px 13px;border-radius:12px}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ouro)}
+select option{background:var(--noite2)}
+label{display:block;font-size:13px;color:var(--areia);margin:0 0 6px}
+.f{margin-bottom:14px}.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font:700 24px/1.1 var(--fd)}.stat span{font-size:13px;color:var(--areia)}
+.stat.alert b{color:var(--rose)}
+.itens{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.chip{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:6px 11px}.chip b{color:var(--ouro)}.chip.off{opacity:.55}.chip.zero b{color:var(--rose)}
+.tools{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}.tools input{flex:1;min-width:200px}.tools select{width:auto}
+.fam{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.fam .h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.fam .n{font:700 18px/1.2 var(--fd)}.fam .id{font-size:12px;color:var(--areia);margin-left:6px;font-family:var(--fu);font-weight:500}
+.fam .d{font-size:14px;color:var(--areia);margin-top:6px}.fam .d b{color:var(--bege);font-weight:600}
+.fam .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.fam .acts .btn,.fam .acts button{padding:9px 14px;font-size:14px}
+.tag{font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.tag.pago{background:var(--ouro);color:var(--vp)}.tag.pendente{background:rgba(217,161,155,.2);color:var(--rose)}.tag.isento{background:rgba(219,190,155,.18);color:var(--areia)}
+.over{position:fixed;inset:0;background:rgba(18,0,4,.88);z-index:20;overflow:auto;padding:20px 14px}
+.panel{max-width:560px;margin:0 auto;background:var(--noite2);border:1px solid var(--line);border-radius:20px;padding:20px 18px}
+.note{border:1px solid rgba(233,196,106,.45);background:rgba(233,196,106,.08);border-radius:12px;padding:11px 13px;font-size:14px;margin-bottom:14px}
+.note.bad{border-color:rgba(217,161,155,.55);background:rgba(217,161,155,.1);color:var(--rose)}
+.actsF{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.actsF button{flex:1}
+.login{max-width:360px;margin:12vh auto 0}
+.empty{text-align:center;color:var(--areia);padding:30px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="vLogin" class="login">
+    <h1>Equipe · Culto da Virada</h1>
+    <p class="muted">Área da equipe para inscrever e organizar as famílias.</p>
+    <form id="fLogin">
+      <div class="f"><label for="senha">Senha da equipe</label><input id="senha" type="password" autocomplete="current-password" required></div>
+      <div class="note bad" id="eLogin" hidden></div>
+      <button type="submit" id="bLogin" style="width:100%">Entrar</button>
+    </form>
+  </div>
+
+  <div id="vApp" hidden>
+    <div class="top"><div><h1>Inscrições</h1><div class="muted" id="atual"></div></div>
+      <div style="display:flex;gap:8px"><button class="ghost" id="bAtual">Atualizar</button><button id="bNova">+ Nova</button></div></div>
+    <div class="stats" id="stats"></div>
+    <div class="itens" id="itens"></div>
+    <div class="tools"><input id="busca" type="search" placeholder="Buscar nome, WhatsApp, pessoa ou VIR-…">
+      <select id="filtro"><option value="">Todos</option><option value="pendente">Pendentes</option><option value="pago">Pagos</option><option value="isento">Isentos</option></select></div>
+    <div id="lista"></div>
+  </div>
+</div>
+
+<div class="over" id="vForm" hidden>
+  <form class="panel" id="fForm">
+    <h2 id="tForm">Nova inscrição</h2>
+    <div class="note" id="nForm" hidden></div>
+    <div class="f"><label for="iNome">Responsável</label><input id="iNome" autocomplete="off" required></div>
+    <div class="f"><label for="iWhats">WhatsApp com DDD</label><input id="iWhats" type="tel" inputmode="numeric" autocomplete="off" required></div>
+    <div class="row f">
+      <div><label for="iA">Acima de 8 anos</label><input id="iA" type="number" min="1" max="30" value="1"></div>
+      <div><label for="iB">De 4 a 8</label><input id="iB" type="number" min="0" max="30" value="0"></div>
+      <div><label for="iC">Até 4</label><input id="iC" type="number" min="0" max="30" value="0"></div>
+    </div>
+    <div class="f"><label for="nA">Nomes acima de 8 anos (um por linha)</label><textarea id="nA" rows="3"></textarea></div>
+    <div class="row2 f">
+      <div><label for="nB">Nomes de 4 a 8</label><textarea id="nB" rows="2"></textarea></div>
+      <div><label for="nC">Nomes até 4</label><textarea id="nC" rows="2"></textarea></div>
+    </div>
+    <div class="f"><label for="iItem">Leva</label><select id="iItem"></select></div>
+    <div class="f"><label for="iItem2">Leva também</label><select id="iItem2"></select></div>
+    <p class="muted" id="regra" style="margin:-6px 0 14px"></p>
+    <div class="row2 f">
+      <div><label for="iPag">Pagamento</label><select id="iPag"><option value="pendente">Pendente</option><option value="pago">Pago</option><option value="isento">Isento</option></select></div>
+      <div><label for="iValor">Valor (R$)</label><input id="iValor" type="number" min="0" step="0.01" inputmode="decimal"></div>
+    </div>
+    <p class="muted" id="valorDica" style="margin:-6px 0 16px"></p>
+    <div class="note bad" id="eForm" hidden></div>
+    <div class="actsF"><button type="button" class="ghost" id="bFechar">Fechar</button><button type="submit" id="bSalvar">Salvar</button></div>
+    <div style="margin-top:18px;text-align:center"><button type="button" class="danger" id="bApagar" hidden>Apagar inscrição</button></div>
+  </form>
+</div>
+
+<div class="over" id="vOk" hidden>
+  <div class="panel"><h2 id="tOk">Salvo</h2><div id="cOk"></div><div class="actsF" style="margin-top:14px"><button id="bOk">Fechar</button></div></div>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbzPanMwb6ugDvWIXc40eFL53atPFDDYBPf63-1KL3X1Pip7WinA9NgGr0RcJFxpajbl/exec";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const dig=s=>String(s).replace(/\D/g,"");
+const fone=d=>{d=dig(d).slice(0,11);if(d.length<7)return d;return`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`};
+const levaTxt=(a,b)=>!b?a:a===b?"2× "+a:a+" + "+b;
+const linhas=t=>t.split(/\n|,/).map(x=>x.trim()).filter(Boolean);
+let D=null,editando=null,senha=sessionStorage.getItem("senhaEquipe")||"";
+
+async function api(acao,extra){
+  const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({acao,senha,...extra})});
+  const j=await r.json();
+  if(j.erro==="senha"){sessionStorage.removeItem("senhaEquipe");senha="";mostrarLogin("Senha errada ou trocada. Entre de novo.");throw new Error("senha")}
+  return j}
+
+function mostrarLogin(msg){$("#vApp").hidden=true;$("#vLogin").hidden=false;$("#eLogin").hidden=!msg;$("#eLogin").textContent=msg||""}
+$("#fLogin").onsubmit=async e=>{e.preventDefault();senha=$("#senha").value.trim();$("#bLogin").disabled=true;$("#bLogin").textContent="Entrando…";
+  try{const j=await api("equipe_dados");if(j.ok){sessionStorage.setItem("senhaEquipe",senha);D=j;$("#vLogin").hidden=true;$("#vApp").hidden=false;desenhar()}}
+  catch(x){if(x.message!=="senha")mostrarLogin("Não conectou. Confira a internet.")}
+  $("#bLogin").disabled=false;$("#bLogin").textContent="Entrar"};
+
+async function atualizar(){$("#bAtual").disabled=true;try{const j=await api("equipe_dados");if(j.ok){D=j;desenhar()}}catch(x){}$("#bAtual").disabled=false}
+$("#bAtual").onclick=atualizar;
+
+function restantes(tipo){const i=D.itens.find(x=>x.tipo===tipo);return i?i.restantes:0}
+function desenhar(){
+  const ins=D.inscricoes,usados=D.limite-D.lugares,pessoas=ins.reduce((t,r)=>t+r.adultos+r.c48+r.c04,0);
+  const pend=ins.filter(r=>r.pagamento==="pendente"),pago=ins.filter(r=>r.pagamento==="pago");
+  $("#atual").textContent="Atualizado às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  $("#stats").innerHTML=[
+    [ins.length,"famílias"],[`${usados}/${D.limite}`,"lugares ocupados"],[D.lugares,D.lugares<0?"acima do limite":"lugares livres",D.lugares<=0],
+    [pessoas,"pessoas no total"],[pend.length,"pagamentos pendentes",pend.length>0],[brl(pago.reduce((t,r)=>t+r.valor,0)),"recebido"]]
+    .map(([v,l,a])=>`<div class="stat${a?" alert":""}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+  $("#itens").innerHTML=D.itens.map(i=>`<span class="chip${i.ativo?"":" off"}${i.restantes<=0?" zero":""}">${esc(i.tipo)}: <b>${i.restantes}</b> de ${i.cota}${i.ativo?"":" · fechado no site"}</span>`).join("");
+  lista()}
+function lista(){
+  const q=$("#busca").value.trim().toLowerCase(),qd=dig(q),f=$("#filtro").value;
+  const rs=D.inscricoes.filter(r=>(!f||r.pagamento===f)&&(!q||[r.id,r.responsavel,r.nomesA,r.nomesB,r.nomesC,r.carne].join(" ").toLowerCase().includes(q)||(qd.length>=4&&r.whatsapp.includes(qd)))).slice().reverse();
+  $("#lista").innerHTML=rs.length?rs.map(r=>{const tot=r.adultos+r.c48+r.c04;
+    return`<div class="fam"><div class="h"><div class="n">${esc(r.responsavel)}<span class="id">${esc(r.id)} · ${esc(r.data)}</span></div><span class="tag ${esc(r.pagamento)}">${esc(r.pagamento||"—")}</span></div>
+    <div class="d"><b>${tot}</b> ${tot===1?"pessoa":"pessoas"} (${r.adultos} acima de 8${r.c48?`, ${r.c48} de 4 a 8`:""}${r.c04?`, ${r.c04} até 4`:""}) · Leva <b>${esc(levaTxt(r.carne,r.carne2))}</b> · ${brl(r.valor)}</div>
+    ${[r.nomesA,r.nomesB,r.nomesC].filter(Boolean).length?`<div class="d">${esc([r.nomesA,r.nomesB,r.nomesC].filter(Boolean).join(", "))}</div>`:""}
+    <div class="acts"><button class="ghost" data-ed="${esc(r.id)}">Editar</button><a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/55${esc(r.whatsapp)}">WhatsApp ${esc(fone(r.whatsapp))}</a>
+    ${r.pagamento==="pendente"&&r.link?`<button class="ghost" data-link="${esc(r.id)}">Enviar link de pagamento</button>`:""}</div></div>`}).join(""):`<div class="empty">Nenhuma inscrição encontrada.</div>`;
+  document.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>abrir(D.inscricoes.find(r=>r.id===b.dataset.ed)));
+  document.querySelectorAll("[data-link]").forEach(b=>b.onclick=()=>{const r=D.inscricoes.find(x=>x.id===b.dataset.link);open(zapLink(r,r.link),"_blank","noopener")})}
+$("#busca").oninput=lista;$("#filtro").onchange=lista;
+
+const zapLink=(r,link)=>`https://wa.me/55${dig(r.whatsapp)}?text=${encodeURIComponent(`Olá, ${r.responsavel.split(" ")[0]}! Aqui é da equipe do Culto da Virada. Sua inscrição ${r.id} está feita. Para pagar ${brl(r.valor)} (Pix ou cartão), é só usar este link: ${link}`)}`;
+
+/* ---------- formulário ---------- */
+function opcoes(sel,atual,vazio){
+  const ops=(vazio?[`<option value="">${vazio}</option>`]:[]).concat(D.itens.map(i=>{const r=i.restantes+(editando&&(editando.carne===i.tipo)?1:0)+(editando&&(editando.carne2===i.tipo)?1:0);
+    return`<option value="${esc(i.tipo)}"${i.tipo===atual?" selected":""}>${esc(i.tipo)} (${r} ${r===1?"vaga":"vagas"}${i.ativo?"":", fechado no site"})</option>`}));
+  sel.innerHTML=ops.join("")}
+function regra(){const n=(+$("#iA").value||0)+(+$("#iB").value||0);
+  $("#regra").textContent=n<=3?`Regra do site para ${n} ${n===1?"pessoa":"pessoas"}: lombo, ou 1 travessa de sobremesa.`:n<=5?`Regra do site para ${n} pessoas: 1 carne, ou 2 travessas de sobremesa.`:`Regra do site para ${n} pessoas: 1 carne + 1 travessa, ou 2 travessas de sobremesa.`;
+  const v=Math.round((D.valor*(+$("#iA").value||0)+D.valor/2*(+$("#iB").value||0))*100)/100;
+  $("#iValor").placeholder=String(v);$("#valorDica").textContent=`Calculado: ${brl(v)}. Deixe em branco para usar esse valor.`}
+["#iA","#iB"].forEach(s=>$(s).oninput=regra);
+$("#iWhats").oninput=e=>{e.target.value=fone(e.target.value)};
+
+function abrir(r){editando=r||null;const n=!r;
+  $("#tForm").textContent=n?"Nova inscrição":`Editar ${r.id}`;
+  $("#iNome").value=n?"":r.responsavel;$("#iWhats").value=n?"":fone(r.whatsapp);
+  $("#iA").value=n?1:r.adultos;$("#iB").value=n?0:r.c48;$("#iC").value=n?0:r.c04;
+  $("#nA").value=n?"":linhas(r.nomesA).join("\n");$("#nB").value=n?"":linhas(r.nomesB).join("\n");$("#nC").value=n?"":linhas(r.nomesC).join("\n");
+  const doce=(D.itens.find(i=>i.grupo==="sobremesa")||{}).tipo||"";
+  opcoes($("#iItem"),n?doce:r.carne);opcoes($("#iItem2"),n?"":r.carne2,"Nada a mais");
+  $("#iPag").value=n?"pendente":r.pagamento||"pendente";$("#iValor").value=n?"":r.valor;
+  $("#nForm").hidden=!(D.lugares<=0&&n);$("#nForm").textContent=`O site está sem lugares livres (${D.lugares}). Pela equipe dá para inscrever mesmo assim.`;
+  $("#eForm").hidden=true;$("#bApagar").hidden=n;regra();$("#vForm").hidden=false;$("#iNome").focus()}
+$("#bNova").onclick=()=>abrir(null);
+$("#bFechar").onclick=()=>{$("#vForm").hidden=true};
+
+$("#fForm").onsubmit=async e=>{e.preventDefault();
+  const nA=linhas($("#nA").value),nB=linhas($("#nB").value),nC=linhas($("#nC").value);
+  const a=+$("#iA").value,b=+$("#iB").value,c=+$("#iC").value;
+  const avisos=[];
+  if(nA.length!==a||nB.length!==b||nC.length!==c)avisos.push("o número de nomes não bate com o número de pessoas");
+  [$("#iItem").value,$("#iItem2").value].filter(Boolean).forEach(t=>{const usa=(editando&&(editando.carne===t||editando.carne2===t))?0:1;if(restantes(t)-usa<0)avisos.push(`${t} já está esgotado`)});
+  if(avisos.length&&!confirm("Atenção: "+avisos.join("; ")+". Salvar mesmo assim?"))return;
+  $("#bSalvar").disabled=true;$("#bSalvar").textContent="Salvando…";$("#eForm").hidden=true;
+  try{const j=await api("equipe_salvar",{id:editando?editando.id:"",responsavel:$("#iNome").value,whatsapp:dig($("#iWhats").value),
+      adultos:a,criancas_4a8:b,criancas_ate4:c,nomes_adultos:nA,nomes_4a8:nB,nomes_ate4:nC,
+      carne:$("#iItem").value,carne2:$("#iItem2").value,pagamento:$("#iPag").value,valor:$("#iValor").value});
+    if(!j.ok){$("#eForm").hidden=false;$("#eForm").textContent=j.erro||"Não salvou.";}
+    else{D=j;desenhar();$("#vForm").hidden=true;const r=D.inscricoes.find(x=>x.id===j.salvo);
+      $("#tOk").textContent=`${j.salvo} salva`;
+      $("#cOk").innerHTML=`<p>Família de <b>${esc(r.responsavel)}</b> · leva <b>${esc(levaTxt(r.carne,r.carne2))}</b> · ${brl(r.valor)} · ${esc(r.pagamento)}.</p>`+
+        (j.link?`<p class="muted">Link de pagamento criado. Mande para a família:</p><a class="btn" style="width:100%" target="_blank" rel="noopener" href="${esc(zapLink(r,j.link))}">Enviar link pelo WhatsApp</a>`:
+         r.pagamento==="pendente"&&r.valor>0?`<p class="muted">O link de pagamento não foi criado. Combine o pagamento com a família.</p>`:"");
+      $("#vOk").hidden=false}}
+  catch(x){if(x.message!=="senha"){$("#eForm").hidden=false;$("#eForm").textContent="Não conectou. Confira a internet e tente de novo."}}
+  $("#bSalvar").disabled=false;$("#bSalvar").textContent="Salvar"};
+$("#bOk").onclick=()=>{$("#vOk").hidden=true};
+
+$("#bApagar").onclick=async()=>{const r=editando;
+  if(!confirm(`Apagar a inscrição ${r.id} de ${r.responsavel}?${r.pagamento==="pago"?" Ela está PAGA: o estorno é feito à parte, na InfinitePay.":""} Isso libera os lugares e o que ela levaria, e não dá para desfazer.`))return;
+  $("#bApagar").disabled=true;
+  try{const j=await api("equipe_apagar",{id:r.id});if(j.ok){D=j;desenhar();$("#vForm").hidden=true}else{$("#eForm").hidden=false;$("#eForm").textContent=j.erro}}catch(x){}
+  $("#bApagar").disabled=false};
+
+if(senha){$("#senha").value=senha;$("#fLogin").requestSubmit()}
+</script>
+</body>
+</html>
