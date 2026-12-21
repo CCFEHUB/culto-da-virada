@@ -16,7 +16,7 @@ const AVISO = {
   apikey: ''                       // chave do CallMeBot. Vazio = sem aviso.
 };
 
-const LIMITE_PESSOAS = 130;          // capacidade: conta só "pessoas para a carne" (acima de 8 + de 4 a 8)
+const LIMITE_PESSOAS = 150;          // capacidade: conta só "pessoas para a carne" (acima de 8 + de 4 a 8)
 
 const PAGAMENTO = {                // VALORES DE TESTE: troque quando a liderança definir
   ativo: true,
@@ -279,6 +279,11 @@ function ajustarCeia() {
   if (doce > 1) c.getRange(doce, 2).setValue(80);
   else c.getRange(c.getLastRow() + 1, 1, 1, 4).setValues(SOBREMESAS_PADRAO);
   if (linha('Lombo 2 kg') < 2) c.getRange(c.getLastRow() + 1, 1, 1, 4).setValues([['Lombo 2 kg', 3, 'SIM', 'livre']]);
+}
+
+/** Rode depois de mudar LIMITE_PESSOAS: atualiza "Lugares restantes" no Painel (não mexe em mais nada). */
+function ajustarLimite() {
+  SpreadsheetApp.getActive().getSheetByName(ABA_PAINEL).getRange('B7').setFormula(`=${LIMITE_PESSOAS}-B5`);
 }
 
 // ---------- utilidades ----------

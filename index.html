@@ -1,11 +1,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Culto da Virada · Do Alto</title>
-<meta name="description" content="31 de dezembro, de 2026 para 2027. A família inteira olhando para onde vem o socorro. Inscreva sua família: 130 lugares.">
+<meta name="description" content="31 de dezembro, de 2026 para 2027. A família inteira olhando para onde vem o socorro. Inscreva sua família: 150 lugares.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ccfehub.github.io/culto-da-virada/">
 <meta property="og:title" content="Culto da Virada · Do Alto">
-<meta property="og:description" content="31 de dezembro, de 2026 para 2027. Inscreva sua família: R$ 30 adultos, R$ 15 de 4 a 8 anos, até 4 anos não paga. 130 lugares.">
+<meta property="og:description" content="31 de dezembro, de 2026 para 2027. Inscreva sua família: R$ 30 adultos, R$ 15 de 4 a 8 anos, até 4 anos não paga. 150 lugares.">
 <meta property="og:image" content="https://ccfehub.github.io/culto-da-virada/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="675">
@@ -321,7 +321,7 @@ footer .brand{display:block;font-size:26px;color:var(--bege-claro);margin-bottom
 <section class="count" aria-labelledby="t-count">
   <h2 id="t-count" class="reveal">Faltam para 2027</h2>
   <div class="clock reveal" id="clock" role="timer"><div><b id="cd">00</b><span>dias</span></div><div><b id="ch">00</b><span>horas</span></div><div><b id="cm">00</b><span>min</span></div><div><b id="cs">00</b><span>seg</span></div></div>
-  <div class="proof reveal" id="proof" hidden><i aria-hidden="true"></i><span>Restam <b id="nFam">0</b> de <span id="nLim">130</span> lugares<span id="proofDemo"> (exemplo)</span></span></div>
+  <div class="proof reveal" id="proof" hidden><i aria-hidden="true"></i><span>Restam <b id="nFam">0</b> de <span id="nLim">150</span> lugares<span id="proofDemo"> (exemplo)</span></span></div>
 </section>
 <div class="band" aria-hidden="true"><div class="track"><span>Do Alto ✦ 2027 ✦ Salmo 121 ✦ Do Alto ✦ 2027 ✦ Salmo 121 ✦</span><span>Do Alto ✦ 2027 ✦ Salmo 121 ✦ Do Alto ✦ 2027 ✦ Salmo 121 ✦</span></div></div>
 
@@ -584,7 +584,7 @@ document.querySelectorAll(".reveal").forEach(el=>{if(el.getBoundingClientRect().
 // Faixas de idade:
 //   a = adultos e crianças acima de 8 anos (inteira)
 //   b = crianças de 4 a 8 anos (meia)
-//   c = crianças até 4 anos (não pagam, não contam para a carne nem para os 130 lugares)
+//   c = crianças até 4 anos (não pagam, não contam para a carne nem para os lugares)
 const GRUPOS={
   a:{k:"adultos",nomes:"nomesA",rot:"Adultos e crianças acima de 8 anos",dica:"Valor inteiro, contando você",min:1,ph:"Pessoa"},
   b:{k:"c48",nomes:"nomesB",rot:"Crianças de 4 a 8 anos",dica:"Pagam meia",min:0,ph:"Criança"},
@@ -629,14 +629,14 @@ function ajustarCarnes(){const o=opcoes();
 
 async function load(){
   if(!API_URL){$("#demoTag").hidden=false;st.carnes=TESTE.carnes.map(c=>({...c}));st.pag=TESTE.pagamento;st.lugares=TESTE.lugares;showProof(TESTE.lugares,TESTE.limite,true);return}
-  const j=await (await fetch(API_URL)).json();st.carnes=j.carnes;st.pag=j.pagamento||{ativo:false};if(j.limite){st.lugares=j.lugares;showProof(j.lugares,j.limite,false)}
+  const j=await (await fetch(API_URL)).json();st.carnes=j.carnes;st.pag=j.pagamento||{ativo:false};if(j.limite){st.lugares=j.lugares;st.limite=j.limite;showProof(j.lugares,j.limite,false)}
 }
 function err(id,m){const e=$("#"+id);if(e)e.textContent=m;return!m}
 function infoFamilia(){const n=pc(),v=valorDe(st.adultos,st.c48);
   return`Ocupam lugar: <b>${n}</b> ${n===1?"pessoa":"pessoas"}${st.pag&&st.pag.ativo?` · Valor: <b>${brl(v)}</b>`:""}`}
 
 function render(){let h="";
-  if(st.step===0&&st.lugares<=0)h=`<div class="step"><h3>Inscrições encerradas</h3><p class="small">Todos os 130 lugares foram preenchidos. Fale com a Letícia se precisar de ajuda.</p></div>`;
+  if(st.step===0&&st.lugares<=0)h=`<div class="step"><h3>Inscrições encerradas</h3><p class="small">Todos os ${st.limite||150} lugares foram preenchidos. Fale com a Letícia se precisar de ajuda.</p></div>`;
   else if(st.step===0){const cont=(t,last)=>{const G=GRUPOS[t];
       return`<div class="counter"${last?"":` style="margin-bottom:10px"`}><span class="lbl">${G.rot}<small>${G.dica}</small></span><div class="ctl"><button type="button" aria-label="Menos uma pessoa: ${G.rot}" data-k="${G.k}" data-d="-1">−</button><output id="o-${G.k}">${st[G.k]}</output><button type="button" aria-label="Mais uma pessoa: ${G.rot}" data-k="${G.k}" data-d="1">+</button></div></div>`};
     h=`<div class="step"><div class="stepno">1 de 3</div><h3>Sua família</h3>
