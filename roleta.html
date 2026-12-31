@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Roleta · Culto da Virada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{--vinho:#7B1830;--vp:#4D0011;--noite:#1C0006;--noite2:#2E000A;--ouro:#E9C46A;--bege:#F8F1D6;--areia:#DBBE9B;--rose:#D9A19B;
+  --line:rgba(219,190,155,.24);--card:rgba(248,241,214,.06);
+  --fd:"Bricolage Grotesque","Hanken Grotesk",system-ui,sans-serif;--fu:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(180deg,#120004,var(--noite2));background-attachment:fixed;color:var(--bege);font:16px/1.45 var(--fu);-webkit-font-smoothing:antialiased}
+button{font:600 16px/1 var(--fu);border:1px solid transparent;border-radius:999px;padding:13px 18px;cursor:pointer;color:var(--vp);background:var(--ouro)}
+button.ghost{background:transparent;color:var(--bege);border-color:var(--line)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--bege);outline-offset:2px}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);color:var(--bege);font:500 16px/1.35 var(--fu);padding:12px 13px;border-radius:12px}
+select option{background:var(--noite2)}
+label{display:block;font-size:14px;color:var(--areia);margin:0 0 6px}
+.f{margin-bottom:16px}
+.muted{color:var(--areia);font-size:14px}
+.erro{border:1px solid rgba(217,161,155,.55);background:rgba(217,161,155,.1);color:var(--rose);border-radius:12px;padding:11px 13px;margin-bottom:14px}
+
+/* entrada */
+.login{max-width:420px;margin:0 auto;padding:9vh 20px 40px}
+.login h1{font:800 44px/1 var(--fd);letter-spacing:-.04em;margin:0 0 10px}
+.login hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+
+/* palco */
+.palco{height:100dvh;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:clamp(20px,3vw,64px);padding:clamp(14px,2.4vh,36px) clamp(18px,3vw,60px);align-items:center;overflow:hidden}
+.roda{position:relative;height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+#cv{display:block;cursor:pointer;border-radius:50%}
+.lado{display:flex;flex-direction:column;height:100%;min-height:0;padding:1vh 0}
+.lado h1{font:800 clamp(34px,4.6vw,88px)/.92 var(--fd);letter-spacing:-.05em;margin:0}
+.valendo{font:700 clamp(18px,1.9vw,36px)/1.15 var(--fd);color:var(--ouro);margin-top:1.6vh;text-wrap:balance;overflow-wrap:anywhere}
+.passa{font:700 clamp(22px,2.6vw,50px)/1.1 var(--fd);letter-spacing:-.02em;margin:3vh 0;height:2.2em;overflow:hidden;overflow-wrap:anywhere}
+#bGirar{font:800 clamp(24px,2.4vw,44px)/1 var(--fd);letter-spacing:-.02em;padding:.7em 1.4em;width:100%}
+.qtd{margin-top:10px;font-size:clamp(14px,1.05vw,20px);color:var(--areia)}
+.hist{flex:1;min-height:0;overflow:auto;margin-top:2.4vh}
+.hist ol{list-style:none;margin:0;padding:0}
+.hist li{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding:.55em 0;font-size:clamp(15px,1.2vw,24px)}
+.hist li b{font-weight:700;overflow-wrap:anywhere}.hist li span{color:var(--areia);text-align:right}
+.barra{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.barra button{padding:10px 14px;font-size:14px}
+
+/* resultado */
+.res{position:fixed;inset:0;z-index:20;background:rgba(18,0,4,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vh 5vw}
+.res .p{font:700 clamp(20px,2.6vw,48px)/1.15 var(--fd);color:var(--ouro);overflow-wrap:anywhere}
+.res .n{font:800 clamp(44px,9vw,180px)/.98 var(--fd);letter-spacing:-.05em;margin:3vh 0 2vh;text-wrap:balance;overflow-wrap:anywhere;max-width:92vw}
+.res .n.longo{font-size:clamp(34px,5.6vw,110px);letter-spacing:-.035em;line-height:1.05}
+.res .s{font-size:clamp(18px,2vw,38px);color:var(--areia)}
+.res .b{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6vh}
+.res .b button{font-size:clamp(16px,1.3vw,24px);padding:.85em 1.3em}
+#conf{position:fixed;inset:0;z-index:21;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.res .n{animation:sobe .5s cubic-bezier(.2,.9,.3,1.2)}@keyframes sobe{from{transform:scale(.7);opacity:0}}}
+
+/* ajustes */
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--noite2);color:var(--bege);width:min(620px,94vw);max-height:90dvh;padding:22px;overflow:auto}
+dialog::backdrop{background:rgba(18,0,4,.8)}
+dialog h2{font:700 26px/1.1 var(--fd);margin:0 0 18px}
+.chk{display:flex;align-items:center;gap:10px;color:var(--bege);font-size:16px;cursor:pointer;margin:0;padding:9px 2px}
+.chk input{width:20px;height:20px;flex:none;accent-color:var(--ouro);margin:0}
+.lista{max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin:10px 0}
+.lista .chk+.chk{border-top:1px solid var(--line)}
+.lista small{color:var(--areia);margin-left:auto;text-align:right}
+.rod{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.rod button{flex:1 1 auto}
+
+@media (max-width:860px),(orientation:portrait){
+  .palco{height:auto;min-height:100dvh;grid-template-columns:1fr;overflow:visible;gap:14px}
+  .roda{height:min(92vw,60vh)}.lado{height:auto}.passa{margin:14px 0}.hist{overflow:visible}
+}
+</style>
+</head>
+<body>
+
+<main id="vLogin" class="login">
+  <h1>Roleta da Virada</h1>
+  <p class="muted">Entre com a senha da equipe para trazer os inscritos. Os nomes ficam guardados só neste aparelho, e depois disso a roleta funciona sem internet.</p>
+  <div id="erro" class="erro" role="alert" hidden></div>
+  <form id="fLogin">
+    <div class="f"><label for="senha">Senha da equipe</label><input id="senha" type="password" autocomplete="current-password" required></div>
+    <button id="bLogin" style="width:100%">Trazer inscritos</button>
+  </form>
+  <hr>
+  <form id="fColar">
+    <div class="f"><label for="colar">Ou cole uma lista, um nome por linha</label><textarea id="colar" rows="5" required></textarea></div>
+    <button class="ghost" style="width:100%">Usar esta lista</button>
+  </form>
+</main>
+
+<main id="vPalco" class="palco" hidden>
+  <div class="roda" id="roda"><canvas id="cv" role="img" aria-label="Roleta com os nomes"></canvas></div>
+  <section class="lado">
+    <h1 id="titulo">Roleta da Virada</h1>
+    <div class="valendo" id="valendo"></div>
+    <div class="passa" id="passa"></div>
+    <button id="bGirar">Girar</button>
+    <div class="qtd" id="qtd"></div>
+    <div class="hist"><ol id="hist"></ol></div>
+    <div class="barra">
+      <button class="ghost" id="bAjustes">Ajustes</button>
+      <button class="ghost" id="bSom"></button>
+      <button class="ghost" id="bTela">Tela cheia</button>
+    </div>
+  </section>
+</main>
+
+<div id="vRes" class="res" role="dialog" aria-modal="true" aria-labelledby="rNome" hidden>
+  <div class="p" id="rPremio"></div>
+  <div class="n" id="rNome"></div>
+  <div class="s" id="rSub"></div>
+  <div class="b">
+    <button id="bOk">Continuar</button>
+    <button class="ghost" id="bAusente">Não está aqui, sortear outro</button>
+  </div>
+</div>
+<canvas id="conf" aria-hidden="true"></canvas>
+
+<dialog id="dlg">
+  <h2>Ajustes</h2>
+  <div class="f"><label for="modo">O que vai na roleta</label>
+    <select id="modo">
+      <option value="todos">Todas as pessoas</option>
+      <option value="adultos">Só maiores de 8 anos</option>
+      <option value="criancas">Só crianças até 8 anos</option>
+      <option value="familias">Famílias</option>
+      <option value="desafios">Desafios</option>
+    </select></div>
+  <div class="f"><label for="premio">O que está valendo (aparece no telão)</label><input id="premio" maxlength="80" placeholder="Ex.: uma cesta de Natal"></div>
+  <label class="chk"><input type="checkbox" id="tirar"> Quem já saiu não volta para a roleta</label>
+  <div id="boxDes" style="margin-top:14px" hidden>
+    <label for="desafios">Desafios, um por linha</label><textarea id="desafios" rows="8"></textarea>
+  </div>
+  <div id="boxLista" style="margin-top:14px">
+    <label for="busca">Desmarque quem não veio</label><input id="busca" type="search" placeholder="Buscar nome">
+    <div class="lista" id="lista"></div>
+  </div>
+  <div class="rod">
+    <button id="bFechar">Pronto</button>
+    <button class="ghost" id="bZerar">Zerar sorteados</button>
+    <button class="ghost" id="bTrocar">Atualizar inscritos</button>
+    <button class="ghost" id="bApagar">Apagar nomes deste aparelho</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+const API_URL="https://script.google.com/macros/s/AKfycbzPanMwb6ugDvWIXc40eFL53atPFDDYBPf63-1KL3X1Pip7WinA9NgGr0RcJFxpajbl/exec";
+const CHAVE="roletaVirada";
+const $=s=>document.querySelector(s);
+const TAU=Math.PI*2;
+const DESAFIOS=["Conte uma bênção de 2026","Cante o refrão de um louvor","Diga um versículo de cor","Abrace três pessoas","Ore por quem está ao seu lado","Conte um pedido para 2027","Agradeça alguém em voz alta","Puxe um viva para 2027"];
+const PADRAO={pessoas:[],fora:[],sorteados:[],modo:"todos",premio:"",tirar:true,som:true,desafios:DESAFIOS};
+let E;
+try{E={...PADRAO,...JSON.parse(localStorage.getItem(CHAVE)||"{}")}}catch(x){E={...PADRAO}}
+const salvar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(E))}catch(x){}};
+
+/* ---------- participantes ---------- */
+const GENERICOS=/^(filh[oa]|prim[oa]|ti[oa]|m[ãa]e|pai|espos[oa]|marido|mulher|irm[ãa]o?|av[óôo]|net[oa]|sobrinh[oa]|sogr[oa]|namorad[oa]|convidad[oa]|amig[oa]|beb[êe])\s*\d*$/i;
+function dosInscritos(insc){
+  const out=[];
+  insc.forEach(r=>{
+    [["nomesA","a"],["nomesB","c"],["nomesC","c"]].forEach(([campo,tipo])=>{
+      const vistos={};
+      String(r[campo]||"").split(",").map(s=>s.trim()).filter(Boolean).forEach(nome=>{
+        vistos[nome]=(vistos[nome]||0)+1;
+        out.push({k:[r.id,tipo,nome,vistos[nome]].join("|"),nome,tipo,fam:r.id,resp:String(r.responsavel||"").trim()});
+      });
+    });
+  });
+  return out;
+}
+function daLista(txt){
+  const v={};
+  return txt.split("\n").map(s=>s.trim()).filter(Boolean).map(nome=>{v[nome]=(v[nome]||0)+1;return{k:"lista|"+nome+"|"+v[nome],nome,tipo:"a",fam:"",resp:""}});
+}
+/* {k, nome (na roda), grande (no resultado), sub} */
+function itemPessoa(p){
+  const gen=p.resp&&GENERICOS.test(p.nome);
+  return{k:p.k,nome:gen?p.nome+" · "+p.resp:p.nome,grande:p.nome,sub:p.resp&&p.resp!==p.nome?"Família de "+p.resp:""};
+}
+function base(){
+  if(E.modo==="desafios")return E.desafios.map((d,i)=>({k:"des|"+i+"|"+d,nome:d,grande:d,sub:""}));
+  const pres=E.pessoas.filter(p=>!E.fora.includes(p.k));
+  if(E.modo==="familias"){
+    const m=new Map();
+    pres.forEach(p=>{const f=p.fam||p.k;if(!m.has(f))m.set(f,{k:"fam|"+f,nome:p.resp||p.nome,grande:p.resp||p.nome,sub:p.resp?"e família":""})});
+    return[...m.values()];
+  }
+  const t={adultos:"a",criancas:"c"}[E.modo];
+  return pres.filter(p=>!t||p.tipo===t).map(itemPessoa);
+}
+function naRoda(){
+  const b=base();
+  if(!E.tirar)return b;
+  const s=new Set(E.sorteados.map(x=>x.k));
+  return b.filter(x=>!s.has(x.k));
+}
+
+/* ---------- sorteio ---------- */
+/* número inteiro de 0 a n-1, todos com a mesma chance */
+function sorteia(n){
+  const lim=Math.floor(4294967296/n)*n,a=new Uint32Array(1);
+  do crypto.getRandomValues(a);while(a[0]>=lim);
+  return a[0]%n;
+}
+const indiceNoPonteiro=(ang,n)=>Math.floor((((-ang%TAU)+TAU)%TAU)/(TAU/n))%n;
+
+/* ---------- roda ---------- */
+const cv=$("#cv"),cx=cv.getContext("2d");
+const CORES=[["#7B1830","#F8F1D6"],["#E9C46A","#4D0011"],["#4D0011","#F8F1D6"],["#DBBE9B","#4D0011"]];
+let itens=[],ang=0,girando=false,arte=null,lado=0,atual=null;
+function embaralha(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=sorteia(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+/* na roda, nome comprido vira primeiro nome + último sobrenome; o completo aparece no resultado */
+function curto(nome){
+  const g=nome.split(" · ");
+  if(g.length>1)return g[0]+" · "+g[1].replace(/^(pastora?|pra?\.?|irmão|irmã)\s+/i,"").split(/\s+/)[0];
+  const p=nome.split(/\s+/);
+  return p.length>2?p[0]+" "+p[p.length-1]:nome;
+}
+function montaArte(){
+  const px=Math.min(2,window.devicePixelRatio||1),t=Math.round(lado*px),R=t/2;
+  arte=document.createElement("canvas");arte.width=arte.height=t;
+  const c=arte.getContext("2d"),n=itens.length;
+  c.translate(R,R);
+  if(!n){c.fillStyle="#4D0011";c.beginPath();c.arc(0,0,R*.96,0,TAU);c.fill();return}
+  const p=TAU/n,r=R*.955,miolo=R*.17;
+  const fam=getComputedStyle(document.body).fontFamily;
+  for(let i=0;i<n;i++){
+    let q=i%CORES.length;
+    if(i===n-1&&n>1&&q===0)q=n%2?2:1;                 /* a última fatia não repete a cor da primeira */
+    const[f,tx]=CORES[q];
+    c.fillStyle=f;c.beginPath();c.moveTo(0,0);c.arc(0,0,r,i*p,(i+1)*p+(n>1?.002:0));c.closePath();c.fill();
+    c.save();c.rotate((i+.5)*p);c.fillStyle=tx;c.textAlign="right";c.textBaseline="middle";
+    let tam=Math.min(R*.095,p*r*.74);
+    /* o texto para onde a fatia fica mais fina que a letra */
+    const max=r-R*.07-Math.max(miolo+R*.03,n>2?tam*.74/p:0);
+    c.font="700 "+tam+"px "+fam;
+    let txt=itens[i].nome;
+    if(c.measureText(txt).width>max&&E.modo!=="desafios")txt=curto(txt);
+    const larg=c.measureText(txt).width;
+    if(larg>max){
+      tam=Math.max(tam*max/larg*.99,Math.min(tam,R*.03));c.font="700 "+tam+"px "+fam;
+      if(c.measureText(txt).width>max){
+        while(txt.length>3&&c.measureText(txt+"…").width>max)txt=txt.slice(0,-1);
+        txt=txt.trim()+"…";
+      }
+    }
+    c.fillText(txt,r-R*.07,0);c.restore();
+  }
+  c.strokeStyle="#E9C46A";c.lineWidth=R*.022;c.beginPath();c.arc(0,0,r+R*.011,0,TAU);c.stroke();
+}
+function desenhaRoda(){
+  const t=cv.width,R=t/2;
+  cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,t,t);
+  cx.translate(R,R);cx.rotate(ang);cx.drawImage(arte,-R,-R);cx.rotate(-ang);
+  cx.fillStyle="#1C0006";cx.beginPath();cx.arc(0,0,R*.15,0,TAU);cx.fill();
+  cx.strokeStyle="#E9C46A";cx.lineWidth=R*.014;cx.stroke();
+  cx.fillStyle="#F8F1D6";cx.textAlign="center";cx.textBaseline="middle";cx.font="800 "+R*.085+"px "+getComputedStyle($("#titulo")).fontFamily;
+  cx.fillText("2027",0,R*.005);
+  /* ponteiro à direita, onde o nome fica na horizontal */
+  cx.fillStyle="#F8F1D6";cx.strokeStyle="#1C0006";cx.lineWidth=R*.012;
+  cx.beginPath();cx.moveTo(R*.9,0);cx.lineTo(R*.998,-R*.055);cx.lineTo(R*.998,R*.055);cx.closePath();cx.fill();cx.stroke();
+}
+function medir(){
+  if($("#vPalco").hidden)return;
+  const b=$("#roda").getBoundingClientRect();
+  lado=Math.max(200,Math.floor(Math.min(b.width,b.height)));
+  const px=Math.min(2,window.devicePixelRatio||1);
+  cv.width=cv.height=Math.round(lado*px);cv.style.width=cv.style.height=lado+"px";
+  montaArte();desenhaRoda();
+}
+function nomeAtual(){$("#passa").textContent=itens.length&&girando?itens[indiceNoPonteiro(ang,itens.length)].nome:""}
+
+function girar(){
+  if(girando||!$("#vRes").hidden||$("#dlg").open||!itens.length)return;
+  const n=itens.length,p=TAU/n,i=sorteia(n);
+  const folga=(sorteia(1000)/1000-.5)*.7*p;           /* não para sempre no meio da fatia */
+  const calmo=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const ini=((ang%TAU)+TAU)%TAU,voltas=calmo?1:7;
+  let fim=-((i+.5)*p+folga);fim=((fim%TAU)+TAU)%TAU;
+  const total=fim-ini+TAU*voltas+(fim<ini?TAU:0),dur=calmo?1200:7500;
+  girando=true;$("#bGirar").disabled=true;audio();
+  let t0=null,ult=-1,ultTique=0;
+  const passo=t=>{
+    if(t0===null)t0=t;
+    const u=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-u,4);
+    ang=ini+total*e;desenhaRoda();nomeAtual();
+    const k=indiceNoPonteiro(ang,n);
+    if(k!==ult){ult=k;if(t-ultTique>45){ultTique=t;tique()}}
+    if(u<1)requestAnimationFrame(passo);
+    else{ang=fim;desenhaRoda();setTimeout(()=>{girando=false;$("#bGirar").disabled=false;mostra(itens[i])},calmo?100:650)}
+  };
+  requestAnimationFrame(passo);
+}
+function mostra(x){
+  atual=x;
+  E.sorteados.push({k:x.k,nome:x.nome,premio:E.premio});salvar();
+  $("#rPremio").textContent=E.premio;
+  $("#rNome").textContent=x.grande;$("#rNome").classList.toggle("longo",x.grande.length>22);
+  $("#rSub").textContent=x.sub;
+  $("#bAusente").textContent=E.modo==="desafios"?"Sortear outro":"Não está aqui, sortear outro";
+  $("#vRes").hidden=false;$("#bOk").focus();
+  fanfarra();confete();pintaLado();
+}
+function fechaRes(){$("#vRes").hidden=true;parar=true;atual=null;arruma();$("#bGirar").focus()}
+$("#bOk").onclick=fechaRes;
+$("#bAusente").onclick=()=>{
+  const x=atual;if(!x)return;
+  E.sorteados.pop();
+  if(E.modo==="familias")E.pessoas.forEach(p=>{if("fam|"+(p.fam||p.k)===x.k&&!E.fora.includes(p.k))E.fora.push(p.k)});
+  else if(E.modo!=="desafios")E.fora.push(x.k);
+  salvar();fechaRes();girar();
+};
+
+/* ---------- lado ---------- */
+function pintaLado(){
+  $("#valendo").textContent=E.premio?"Valendo: "+E.premio:"";
+  $("#titulo").textContent=E.modo==="desafios"?"Roleta dos desafios":"Roleta da Virada";
+  const n=naRoda().length,u={familias:["família","famílias"],desafios:["desafio","desafios"]}[E.modo]||["pessoa","pessoas"];
+  $("#qtd").textContent=n?n+" "+u[n===1?0:1]+" na roleta":"Ninguém na roleta. Abra os Ajustes para zerar os sorteados ou trocar a lista.";
+  $("#bGirar").disabled=!n||girando;
+  $("#bSom").textContent=E.som?"Som ligado":"Som desligado";
+  const h=$("#hist");h.replaceChildren();
+  E.sorteados.slice().reverse().forEach(s=>{
+    const li=document.createElement("li"),b=document.createElement("b"),q=document.createElement("span");
+    b.textContent=s.nome;q.textContent=s.premio||"";li.append(b,q);h.append(li);
+  });
+}
+function arruma(){itens=embaralha(naRoda());ang=itens.length?-Math.PI/itens.length:0;pintaLado();$("#passa").textContent="";medir()}
+
+/* ---------- som ---------- */
+let ac=null;
+function audio(){if(!E.som)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(x){}}
+function nota(f,ini,dur,vol,tipo){
+  if(!ac||!E.som)return;
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+ini;
+  o.type=tipo;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur);
+}
+const tique=()=>nota(1150,0,.035,.12,"square");
+const fanfarra=()=>[523,659,784,1047].forEach((f,i)=>nota(f,i*.13,i===3?1.1:.3,.22,"triangle"));
+
+/* ---------- confete ---------- */
+let parar=true;
+function confete(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const c=$("#conf"),g=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;parar=false;
+  const cs=["#E9C46A","#F8F1D6","#D9A19B","#7B1830","#DBBE9B"];
+  const ps=Array.from({length:170},()=>({x:Math.random()*c.width,y:-Math.random()*c.height*.8,v:2.5+Math.random()*4,s:6+Math.random()*9,a:Math.random()*6,w:Math.random()*.2-.1,c:cs[Math.floor(Math.random()*cs.length)]}));
+  const t0=performance.now();
+  (function f(t){
+    g.clearRect(0,0,c.width,c.height);
+    if(parar||t-t0>7000)return;
+    ps.forEach(p=>{p.y+=p.v;p.a+=p.w;p.x+=Math.sin(p.a);g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()});
+    requestAnimationFrame(f);
+  })(t0);
+}
+
+/* ---------- ajustes ---------- */
+const semAcento=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function pintaLista(){
+  const q=semAcento($("#busca").value.trim()),l=$("#lista");l.replaceChildren();
+  E.pessoas.filter(p=>!q||semAcento(p.nome+" "+p.resp).includes(q)).forEach(p=>{
+    const la=document.createElement("label"),i=document.createElement("input"),s=document.createElement("small");
+    la.className="chk";i.type="checkbox";i.checked=!E.fora.includes(p.k);
+    i.onchange=()=>{E.fora=E.fora.filter(k=>k!==p.k);if(!i.checked)E.fora.push(p.k);salvar()};
+    s.textContent=p.resp&&p.resp!==p.nome?p.resp:"";
+    la.append(i,document.createTextNode(p.nome),s);l.append(la);
+  });
+}
+function caixas(){const d=$("#modo").value==="desafios";$("#boxDes").hidden=!d;$("#boxLista").hidden=d}
+$("#bAjustes").onclick=()=>{
+  if(girando)return;
+  $("#modo").value=E.modo;$("#premio").value=E.premio;$("#tirar").checked=E.tirar;$("#desafios").value=E.desafios.join("\n");$("#busca").value="";
+  caixas();pintaLista();$("#dlg").showModal();
+};
+$("#modo").onchange=caixas;$("#busca").oninput=pintaLista;
+$("#bFechar").onclick=()=>$("#dlg").close();
+$("#dlg").addEventListener("close",()=>{
+  if($("#vPalco").hidden)return;
+  E.modo=$("#modo").value;E.premio=$("#premio").value.trim();E.tirar=$("#tirar").checked;
+  E.desafios=$("#desafios").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  salvar();arruma();
+});
+$("#bZerar").onclick=()=>{if(confirm("Apagar a lista de sorteados? Todos voltam para a roleta.")){E.sorteados=[];salvar();$("#dlg").close()}};
+$("#bTrocar").onclick=()=>{$("#dlg").close();entrada()};
+$("#bApagar").onclick=()=>{if(confirm("Apagar os nomes e os sorteados deste aparelho?")){localStorage.removeItem(CHAVE);sessionStorage.removeItem("senhaEquipe");E={...PADRAO,fora:[],sorteados:[],pessoas:[]};$("#vPalco").hidden=true;$("#dlg").close();entrada()}};
+$("#bSom").onclick=()=>{E.som=!E.som;salvar();pintaLado()};
+$("#bTela").onclick=()=>{const d=document;d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen()};
+$("#bGirar").onclick=girar;cv.onclick=girar;
+addEventListener("keydown",e=>{
+  if($("#vPalco").hidden||$("#dlg").open)return;
+  if(!$("#vRes").hidden){if(e.key==="Escape")fechaRes();return}
+  if(e.code==="Space"&&e.target.tagName!=="BUTTON"){e.preventDefault();girar()}
+});
+new ResizeObserver(()=>medir()).observe($("#roda"));
+
+/* ---------- entrada ---------- */
+function entrada(msg){
+  $("#vPalco").hidden=true;$("#vLogin").hidden=false;
+  $("#senha").value=sessionStorage.getItem("senhaEquipe")||"";
+  $("#erro").hidden=!msg;$("#erro").textContent=msg||"";
+}
+function palco(){$("#vLogin").hidden=true;$("#vPalco").hidden=false;arruma()}
+function recebe(ps){
+  E.pessoas=ps;const ok=new Set(ps.map(p=>p.k));E.fora=E.fora.filter(k=>ok.has(k));
+  if(E.modo==="desafios")E.modo="todos";
+  salvar();palco();
+}
+$("#fLogin").onsubmit=async e=>{
+  e.preventDefault();
+  const b=$("#bLogin"),senha=$("#senha").value.trim();b.disabled=true;b.textContent="Buscando…";
+  try{
+    const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({acao:"equipe_dados",senha})});
+    const j=await r.json();
+    if(j.ok){sessionStorage.setItem("senhaEquipe",senha);$("#senha").value="";recebe(dosInscritos(j.inscricoes))}
+    else entrada(j.erro==="senha"?"Senha errada. Confira e tente de novo.":"Não deu para trazer os inscritos. Tente de novo.");
+  }catch(x){entrada("Não conectou. Confira a internet ou cole a lista abaixo.")}
+  b.disabled=false;b.textContent="Trazer inscritos";
+};
+$("#fColar").onsubmit=e=>{e.preventDefault();const p=daLista($("#colar").value);if(p.length){$("#colar").value="";recebe(p)}};
+if(E.pessoas.length)palco();else entrada();
+document.fonts&&document.fonts.ready.then(()=>medir());
+</script>
+</body>
+</html>
