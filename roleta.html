@@ -197,6 +197,10 @@ const salvar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(E))}catch(x){}};
 
 /* ---------- participantes ---------- */
 const GENERICOS=/^(filh[oa]|prim[oa]|ti[oa]|m[ãa]e|pai|espos[oa]|marido|mulher|irm[ãa]o?|av[óôo]|net[oa]|sobrinh[oa]|sogr[oa]|namorad[oa]|convidad[oa]|amig[oa]|beb[êe])\s*\d*$/i;
+/* "Filho, Filho" sem o nome da pessoa conta uma vez só por família na roleta; a planilha não muda */
+const semRepetidos=ps=>{const v=new Set();return ps.filter(p=>{
+  if(!p.fam||!GENERICOS.test(p.nome))return true;
+  const k=p.fam+"|"+p.nome.toLowerCase();if(v.has(k))return false;v.add(k);return true})};
 function dosInscritos(insc){
   const out=[];
   insc.forEach(r=>{
@@ -208,7 +212,7 @@ function dosInscritos(insc){
       });
     });
   });
-  return out;
+  return semRepetidos(out);
 }
 function daLista(txt){
   const v={};
@@ -504,6 +508,7 @@ $("#fLogin").onsubmit=async e=>{
   b.disabled=false;b.textContent="Trazer inscritos";
 };
 $("#fColar").onsubmit=e=>{e.preventDefault();const p=daLista($("#colar").value);if(p.length){$("#colar").value="";recebe(p)}};
+E.pessoas=semRepetidos(E.pessoas);                    /* vale também para a lista já guardada no aparelho */
 if(E.pessoas.length)palco();else entrada();
 document.fonts&&document.fonts.ready.then(()=>medir());
 </script>
