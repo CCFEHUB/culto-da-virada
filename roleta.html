@@ -44,7 +44,8 @@ label{display:block;font-size:14px;color:var(--areia);margin:0 0 6px}
 .hist{flex:1;min-height:0;overflow:auto;margin-top:2.4vh}
 .hist ol{list-style:none;margin:0;padding:0}
 .hist li{border-top:1px solid var(--line);padding:.3em 0;font-size:clamp(28px,3.3vw,90px);line-height:1.08}
-.hist li b{display:block;font-weight:700;overflow-wrap:anywhere}.hist li span{color:var(--areia);font-size:.62em}
+.hist li b{display:block;font-weight:700;overflow-wrap:anywhere}.hist li em{display:block;font-style:normal;font-weight:600;font-size:.7em;color:var(--ouro);overflow-wrap:anywhere}
+.hist li span{color:var(--areia);font-size:.62em}
 .barra{display:grid;grid-template-columns:1fr 1fr;gap:.8vw;margin-top:1.2vh}
 .barra button{padding:.6em .3em;font-weight:700;font-size:clamp(20px,2.3vw,70px);border-width:2px;border-color:var(--areia)}
 .barra #bAjustes{grid-column:1/-1;padding:.5em;font:800 clamp(34px,3.8vw,110px)/1 var(--fd);color:var(--vp);background:var(--bege)}
@@ -54,9 +55,9 @@ label{display:block;font-size:14px;color:var(--areia);margin:0 0 6px}
 .res .p{font:700 clamp(20px,2.6vw,48px)/1.15 var(--fd);color:var(--ouro);overflow-wrap:anywhere}
 .res .n{font:800 clamp(44px,9vw,180px)/.98 var(--fd);letter-spacing:-.05em;margin:3vh 0 2vh;text-wrap:balance;overflow-wrap:anywhere;max-width:92vw}
 .res .n.longo{font-size:clamp(34px,5.6vw,110px);letter-spacing:-.035em;line-height:1.05}
-.res .s{font-size:clamp(18px,2vw,38px);color:var(--areia)}
+.res .s{font:700 clamp(24px,3.8vw,110px)/1.1 var(--fd);color:var(--bege);text-wrap:balance;overflow-wrap:anywhere}
 .res .b{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6vh}
-.res .b button{font-size:clamp(16px,1.3vw,24px);padding:.85em 1.3em}
+.res .b button{font-size:clamp(20px,2.7vw,80px);font-weight:700;padding:.65em 1em;border-width:2px}
 #conf{position:fixed;inset:0;z-index:21;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){.res .n{animation:sobe .5s cubic-bezier(.2,.9,.3,1.2)}@keyframes sobe{from{transform:scale(.7);opacity:0}}}
 
@@ -183,10 +184,18 @@ function daLista(txt){
   const v={};
   return txt.split("\n").map(s=>s.trim()).filter(Boolean).map(nome=>{v[nome]=(v[nome]||0)+1;return{k:"lista|"+nome+"|"+v[nome],nome,tipo:"a",fam:"",resp:""}});
 }
+/* a família aparece sempre, para diferenciar nomes iguais */
+function familiaDe(p){
+  if(!p.resp)return"";
+  if(p.resp!==p.nome)return"Família de "+p.resp;
+  const o=E.pessoas.filter(x=>x.fam===p.fam&&x.k!==p.k).map(x=>curto(x.nome));
+  if(!o.length)return"Inscrição individual";
+  return"Família com "+o.slice(0,2).join(o.length===2?" e ":", ")+(o.length>2?" e mais "+(o.length-2):"");
+}
 /* {k, nome (na roda), grande (no resultado), sub} */
 function itemPessoa(p){
   const gen=p.resp&&GENERICOS.test(p.nome);
-  return{k:p.k,nome:gen?p.nome+" · "+p.resp:p.nome,grande:p.nome,sub:p.resp&&p.resp!==p.nome?"Família de "+p.resp:""};
+  return{k:p.k,nome:gen?p.nome+" · "+p.resp:p.nome,grande:p.nome,sub:familiaDe(p)};
 }
 function base(){
   if(E.modo==="desafios")return E.desafios.map((d,i)=>({k:"des|"+i+"|"+d,nome:d,grande:d,sub:""}));
@@ -333,7 +342,10 @@ function pintaLado(){
   const h=$("#hist");h.replaceChildren();
   E.sorteados.slice().reverse().forEach(s=>{
     const li=document.createElement("li"),b=document.createElement("b"),q=document.createElement("span");
-    b.textContent=s.nome;q.textContent=s.premio||"";li.append(b,q);h.append(li);
+    const p=E.pessoas.find(x=>x.k===s.k),fam=p?familiaDe(p):String(s.k).startsWith("fam|")?"e família":"";
+    b.textContent=p?p.nome:s.nome;li.append(b);
+    if(fam){const f=document.createElement("em");f.textContent=fam;li.append(f)}
+    q.textContent=s.premio||"";li.append(q);h.append(li);
   });
 }
 function arruma(){itens=embaralha(naRoda());ang=itens.length?-Math.PI/itens.length:0;pintaLado();$("#passa").textContent="";medir()}
@@ -374,7 +386,7 @@ function pintaLista(){
     const la=document.createElement("label"),i=document.createElement("input"),s=document.createElement("small");
     la.className="chk";i.type="checkbox";i.checked=!E.fora.includes(p.k);
     i.onchange=()=>{E.fora=E.fora.filter(k=>k!==p.k);if(!i.checked)E.fora.push(p.k);salvar()};
-    s.textContent=p.resp&&p.resp!==p.nome?p.resp:"";
+    s.textContent=familiaDe(p);
     la.append(i,document.createTextNode(p.nome),s);l.append(la);
   });
 }
